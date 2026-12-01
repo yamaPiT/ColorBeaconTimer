@@ -4,7 +4,7 @@
  * 作成日： 2026-11-25
  * プログラマ名： Phase 4 生成担当
  * ファイルの概要： SWP6 v4.6 の自動区分総合テスト（Playwright Chromium 実ポップアップ基準）を実行する。
- * 対応機能ID（トレーサビリティ）： TC-001, TC-002, TC-003, TC-004, TC-006, TC-008, TC-009, TC-010, TC-011, TC-013, TC-014, TC-015, TC-016, TC-017, TC-018, TC-019, TC-020, TC-021, TC-022, TC-023, TC-026, TC-027, TC-029, TC-030, TC-031, TC-032, TC-034, TC-036, TC-037, TC-038, TC-042, TC-043, TC-046, TC-047, TC-048, TC-049, TC-051, TC-052, TC-053, TC-055, TC-056, TC-057, TC-059, TC-060, TC-061, TC-062, TC-063, TC-067, TC-069, TC-071, TC-072, TC-073, TC-074, TC-075, TC-076, TC-077, TC-078, TC-079
+ * 対応機能ID（トレーサビリティ）： TC-001, TC-002, TC-003, TC-004, TC-006, TC-008, TC-009, TC-010, TC-011, TC-013, TC-014, TC-015, TC-016, TC-017, TC-018, TC-019, TC-020, TC-021, TC-022, TC-023, TC-026, TC-027, TC-029, TC-030, TC-031, TC-032, TC-034, TC-036, TC-037, TC-038, TC-042, TC-043, TC-046, TC-047, TC-048, TC-049, TC-051, TC-052, TC-053, TC-055, TC-056, TC-057, TC-059, TC-060, TC-061, TC-062, TC-063, TC-067, TC-069, TC-071, TC-072, TC-073, TC-074, TC-075, TC-076, TC-077, TC-078, TC-079, TC-080, TC-080
  */
 
 import crypto from "node:crypto";
@@ -1567,6 +1567,111 @@ test("ジュワッチ音声のブラウザ実再生実効音量バランス実�
     expect(evaluateJuwacchiLoudnessBalance(baseRms, 1.0, baseRms, 1.0, plus31, 1.0, 0.80, 0.80, 0.95).ok).toBe(false);
     expect(evaluateJuwacchiLoudnessBalance(baseRms, 1.0, baseRms, 1.0, minus31, 1.0, 0.80, 0.80, 0.95).ok).toBe(false);
     expect(evaluateJuwacchiLoudnessBalance(baseRms, 1.0, baseRms, 1.0, baseRms, 1.0, 0.80, 0.80, 1.00).ok).toBe(false);
+  } finally {
+    await context.close();
+    fs.rmSync(session.userDataDir, { recursive: true, force: true });
+  }
+});
+
+/**
+ * 終了演出ドット色が白色一色（#FFFFFF）のみかを判定する（TC-080 境界値・異常系検証用）。
+ * 対応機能ID（トレーサビリティ）： TC-080, REQ-007
+ */
+function isWhiteOnlyDotColor(color) {
+  return typeof color === "string" && color.toUpperCase() === "#FFFFFF";
+}
+
+test("終了演出の飛散ドット色が白色一色（#FFFFFF）のみであり白色以外が描画されないこと・境界値検証 (TC-080)", async () => {
+  // Arrange: Canvas fillStyle 記録スパイを注入して拡張機能を起動する
+  const dotFillSpyScript = () => {
+    const origFill = CanvasRenderingContext2D.prototype.fill;
+    window.__dotFillColors = [];
+    CanvasRenderingContext2D.prototype.fill = function patchedFill(...args) {
+      if (this.canvas && this.canvas.id === "dots-canvas") {
+        window.__dotFillColors.push(String(this.fillStyle));
+      }
+      return origFill.apply(this, args);
+    };
+  };
+
+  const session = await launchExtension(EXT_PATH, {
+    initScript: dotFillSpyScript,
+  });
+  const { context, extensionId } = session;
+
+  try {
+    const prev = new Set(appPages(context));
+    await triggerAction(context, extensionId);
+    const app = await waitForApp(context, prev);
+
+    // オープニング第1〜5シーンをスキップして設定画面へ進み、1:00 でカウントダウン開始
+    await app.click("#btn-opening-next");
+    await app.click("#btn-opening-next");
+    await app.click("#btn-opening-next");
+    await app.click("#btn-opening-next");
+    await app.waitForTimeout(150);
+    await app.click("#app");
+    await waitForState(app, "setting", 5000);
+    await setSettingMs(app, 60000);
+    await app.click("#btn-start");
+
+    // Act: endingDots へ遷移後、複数フレーム（3時点）の Canvas 描画ピクセルと fillStyle を観測する
+    await waitForState(app, "endingDots", 65000);
+    const frameResults = [];
+    for (let i = 0; i < 3; i += 1) {
+      await app.waitForTimeout(300);
+      const sample = await app.evaluate(async () => {
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        const canvas = document.getElementById("dots-canvas");
+        const ctx = canvas.getContext("2d");
+        const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        let drawnPixels = 0;
+        let opaqueWhitePixels = 0;
+        let nonWhitePixels = 0;
+        for (let p = 0; p < data.length; p += 4) {
+          const r = data[p];
+          const g = data[p + 1];
+          const b = data[p + 2];
+          const a = data[p + 3];
+          if (a > 0) {
+            drawnPixels += 1;
+            if (r !== 255 || g !== 255 || b !== 255) {
+              nonWhitePixels += 1;
+            } else if (a === 255) {
+              opaqueWhitePixels += 1;
+            }
+          }
+        }
+        return {
+          width: canvas.width,
+          height: canvas.height,
+          hidden: canvas.hidden,
+          fillCount: (window.__dotFillColors || []).length,
+          drawnPixels,
+          opaqueWhitePixels,
+          nonWhitePixels,
+        };
+      });
+      frameResults.push(sample);
+    }
+
+    const fillColors = await app.evaluate(() => window.__dotFillColors || []);
+
+    // Assert: 複数フレームすべてで白色一色（#FFFFFF / RGB 255,255,255）のみが描画され、白色以外が 0件であること
+    expect(fillColors.length).toBeGreaterThan(0);
+    expect(fillColors.every((c) => isWhiteOnlyDotColor(c))).toBe(true);
+    for (const frame of frameResults) {
+      expect(frame.drawnPixels, JSON.stringify(frame)).toBeGreaterThan(0);
+      expect(frame.opaqueWhitePixels, JSON.stringify(frame)).toBeGreaterThan(0);
+      expect(frame.nonWhitePixels, JSON.stringify(frame)).toBe(0);
+    }
+
+    // Assert: 境界値・異常系サンプルの判定検証（#FFFFFF のみ合格、#FEFEFE・#FF0000・#0000FF・#FFFF00 は不合格）
+    expect(isWhiteOnlyDotColor("#FFFFFF")).toBe(true);
+    expect(isWhiteOnlyDotColor("#FEFEFE")).toBe(false);
+    expect(isWhiteOnlyDotColor("#FF0000")).toBe(false);
+    expect(isWhiteOnlyDotColor("#0000FF")).toBe(false);
+    expect(isWhiteOnlyDotColor("#FFFF00")).toBe(false);
   } finally {
     await context.close();
     fs.rmSync(session.userDataDir, { recursive: true, force: true });

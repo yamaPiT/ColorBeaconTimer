@@ -329,3 +329,32 @@ REVIEW: **APPROVED**（根拠: 未解消の High 指摘 0 件、`dada_check.py a
     - `npm run test:unit` は 70/70 Pass（0 Fail / 0 Skipped）、`python -m unittest discover -s tests -p "test_*.py"` は 12/12 OK（1.411s）であった。`git status --short` に一時ファイルや未追跡ログの残存はない。
 - **指摘件数**: 2 件（High: 0 / Mid: 0 / Low: 2。`BUG101` 未解決 Open バグ 0件）
 - **総合判定**: **REVIEW: APPROVED**（根拠: 未解決 High バグ 0件、新規 High 0 / Mid 0、`dada_check.py all` 終了コード 0、単体 70/70・Python 12/12 直接 Pass、`juwacchi.wav` 直接試聴・実測確認、および `SW205` v4.6 全仕様・配布文書4箇所との整合を確認済み）
+
+---
+
+## v4.7 Phase 4 コードレビュー記録（2026-12-01 / Minor 設計無変更）
+
+- **レビュー日**: 2026-12-01
+- **対象範囲（変更セット）**: `extension/src/domain/ending-dots.js`（`UNIT-009`）、`tests/unit/domain.test.js`、`tests/system/auto.spec.js`
+- **参照基準**: `docs/artifacts/SW105_ソフトウェア要求仕様書.md`（v4.7、承認済）、`docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md`（v4.7、1〜4章承認済）、`docs/artifacts/SW205_ソフトウェアアーキテクチャ設計書.md`（v4.6、凍結・設計無変更）、`docs/guidelines/coding_guidelines.md`、`docs/guidelines/revision_guide.md`、`docs/process/last_phase_summary.md`
+- **思考過程**:
+  - **①現在地**: `Minor(設計無変更)` 改訂（v4.7）Phase 4 実装・単体テスト・システムテスト完了後の変更セットについて、設計一致・コーディング規約準拠・テスト非改ざん・凍結範囲の非改変を独立した `code-reviewer` として検証する。
+  - **②判断の根拠**: `docs/process/check_report.md`（`dada_verify.py --phase 4 --decision1 off`、High 0件、`REQ↔TC 7/7`、`REQ↔UNIT 7/7`、`UNIT↔コード 11/11`、`自動TC↔テストコード 67/67`、`BUG101`/`REV101_*` 未解決 0件）、`git diff --stat` による凍結範囲（`SW205` および `REQ-001`〜`REQ-006` 実装・仕様）の非改変確認、`extension/src/domain/ending-dots.js` の `SW205` `UNIT-009` 公開IF一致・`ENDING_DOT_COLOR = "#FFFFFF"` 適用・規約ヘッダ完備、および `npm run test:unit` 71/71 直接 Pass と `.skip`/`.only` 0件に基づき合格条件充足を確認した。
+  - **③次の一手**: 本レビュー記録（`High: 0 / Mid: 0 / Low: 2`、`REVIEW: APPROVED`）を確定し、親エージェントへ結果と要点を報告する。
+- **検査観点と確認結果（第1周）**:
+  - **機械チェック・凍結範囲監査**:
+    - `docs/process/check_report.md`（2026-12-01 11:30:24 実行）にて `High 0`（`REQ↔TC: 7/7`、`REQ↔UNIT: 7/7`、`UNIT↔コード: 11/11`、`自動TC↔テストコード: 67/67`、`dada_regression` High 0）を確認した。
+    - `git status -s` および `git diff --stat` により、凍結対象である `docs/artifacts/SW205_ソフトウェアアーキテクチャ設計書.md` および `REQ-001`〜`REQ-006` 関連ソースコード・アセットが一切変更されていないことを確認した。
+  - **設計照合・規約準拠（`UNIT-009`: `extension/src/domain/ending-dots.js`）**:
+    - `createDotField(count, random01)`（L21-39）および `dotPositions(dots, elapsedMs, centerX, centerY, width, height)`（L48-63）の公開インターフェース・戻り値構造（`{ angle, speed, radius, color }`, `{ x, y, radius, color }`）・依存先なしが `SW205`（v4.6 L209-214）と完全一致している。
+    - `ENDING_DOT_COLOR = "#FFFFFF"`（L12）を定義し、`createDotField` で全ドットへ `color: ENDING_DOT_COLOR` を割り当てており、`SW105` v4.7 `REQ-007` の白色一色（`#FFFFFF`）要件に適合している。
+    - ファイルヘッダ（L1-9：`UNIT-009, REQ-007`・版数 `2.1.0`）、定数コメント（L11）、関数ヘッダ（L14-20, L41-47）、関数内コメント（L26, L50）が `docs/guidelines/coding_guidelines.md` に準拠し、`rng` 型チェック・`Math.max(0, Number(elapsedMs) || 0)`・`maxDistance > 0` の境界検証も適切である。
+  - **テストコード監査・実行結果（`tests/unit/domain.test.js`, `tests/system/auto.spec.js`）**:
+    - `tests/unit/domain.test.js`（L258-310）は既存テストの期待値を維持・強化（`d.color === "#FFFFFF"` / `pt.color === "#FFFFFF"`）したうえで、`TC-080`（64ドット生成）の `Arrange / Act / Assert` テストを追加している。
+    - `tests/system/auto.spec.js`（L1576-1679）は `isWhiteOnlyDotColor` および Canvas `fillStyle` スパイ＋`getImageData` ピクセル走査（3フレーム・`nonWhitePixels === 0`）と境界値・異常系サンプル（`#FFFFFF` のみ `true`、`#FEFEFE`・`#FF0000`・`#0000FF`・`#FFFF00` は `false`）を `Arrange / Act / Assert` 形式で検証している。
+    - `tests/unit/*.js`・`tests/system/*.js` 全体に `.skip(` / `.only(` / `xit(` / `xdescribe(` / `xtest(` は 0件。直接実行した `npm run test:unit` は 71/71 Pass（0 Fail / 0 Skipped）であった。
+    - **観察事項（Low 2件、製品・テスト妥当性への影響なし）**:
+      1. `tests/system/auto.spec.js` L7 の対応機能ID一覧末尾に `TC-080, TC-080` と重複記載があり、L3 版数（`4.6.0`）・L5 概要（`SWP6 v4.6`）が旧版のままである。
+      2. `tests/unit/domain.test.js` L3 のファイルヘッダ版数が `4.4.0` のままである。
+- **指摘件数**: 2 件（High: 0 / Mid: 0 / Low: 2。`BUG101` 未解決 Open バグ 0件）
+- **総合判定**: **REVIEW: APPROVED**（根拠: 未解決 High バグ 0件、新規 High 0 / Mid 0、`check_report.md` High 0件、`npm run test:unit` 71/71 直接 Pass、凍結範囲非改変、および `SW205` `UNIT-009` 公開IF・`SW105` `REQ-007`・`coding_guidelines.md` 準拠を確認済み）

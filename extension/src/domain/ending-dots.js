@@ -1,17 +1,21 @@
 /**
  * ファイル名： ending-dots.js
- * バージョン番号： 2.0.0
+ * バージョン番号： 2.1.0
  * 作成日： 2026-11-16
+ * 更新日： 2026-12-01
  * プログラマ名： Phase 4 生成担当
  * ファイルの概要： 画面中央から360度全周囲方向へ飛散する終了演出ドットの生成と座標計算を行う。
  * 対応機能ID（トレーサビリティ）： UNIT-009, REQ-007
  */
 
+/** 終了演出で描画するドットの統一色（白色一色）。 */
+export const ENDING_DOT_COLOR = "#FFFFFF";
+
 /**
  * 関数名： createDotField
  * 戻り値： Dot[]（角度・速度・半径・色の配列）。
  * 引数： count は生成するドット数、random01 は 0 以上 1 未満の乱数を返す関数。
- * 関数の概要： 注入された乱数関数を用いて360度全周囲方向の初期ドット群を生成する。
+ * 関数の概要： 注入された乱数関数を用いて360度全周囲方向の白色一色（#FFFFFF）の初期ドット群を生成する。
  * 対応機能ID（トレーサビリティ）： UNIT-009, REQ-007
  */
 export function createDotField(count, random01) {
@@ -19,16 +23,15 @@ export function createDotField(count, random01) {
   const dots = [];
 
   for (let i = 0; i < count; i += 1) {
-    // 角度は 0 以上 2π 未満、速度は正の値（px/秒）を割り当てる。
+    // 角度は 0 以上 2π 未満、速度は正の値（px/秒）、色は白色一色（#FFFFFF）を割り当てる。
     const angle = rng() * Math.PI * 2;
     const speed = 140 + rng() * 260;
     const radius = 2 + rng() * 3.5;
-    const hue = Math.floor(rng() * 360);
     dots.push({
       angle,
       speed,
       radius,
-      color: `hsl(${hue}, 90%, 75%)`,
+      color: ENDING_DOT_COLOR,
     });
   }
 

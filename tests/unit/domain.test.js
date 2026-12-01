@@ -4,7 +4,7 @@
  * 作成日： 2026-11-19
  * プログラマ名： Phase 4 生成担当
  * ファイルの概要： 純粋計算ユニット（UNIT-002〜006, UNIT-009）の単体テストを実行する。
- * 対応機能ID（トレーサビリティ）： UNIT-002, UNIT-003, UNIT-004, UNIT-005, UNIT-006, UNIT-009, TC-026, TC-027, TC-030
+ * 対応機能ID（トレーサビリティ）： UNIT-002, UNIT-003, UNIT-004, UNIT-005, UNIT-006, UNIT-009, TC-026, TC-027, TC-030, TC-080
  */
 
 import assert from "node:assert/strict";
@@ -12,7 +12,11 @@ import test from "node:test";
 import { nextState } from "../../extension/src/domain/app-state.js";
 import { redPhaseDurationMs } from "../../extension/src/domain/blink-interval.js";
 import { SETTING_INITIAL_MS } from "../../extension/src/domain/constants.js";
-import { createDotField, dotPositions } from "../../extension/src/domain/ending-dots.js";
+import {
+  createDotField,
+  dotPositions,
+  ENDING_DOT_COLOR,
+} from "../../extension/src/domain/ending-dots.js";
 import {
   openingFrame,
   stepOpeningScene,
@@ -251,8 +255,8 @@ test("UNIT-006 redPhaseDurationMs (TC-026, TC-027)", async (t) => {
   });
 });
 
-test("UNIT-009 endingDots", async (t) => {
-  await t.test("360度全周囲方向のドットが生成され、時間経過で中央から外へ移動し再飛散する", () => {
+test("UNIT-009 endingDots (TC-080)", async (t) => {
+  await t.test("360度全周囲方向の白色一色(#FFFFFF)ドットが生成され、時間経過で中央から外へ移動し再飛散する", () => {
     // Arrange
     let seed = 0;
     const seq = [0.0, 0.25, 0.5, 0.75, 0.1, 0.9, 0.3, 0.6];
@@ -271,14 +275,36 @@ test("UNIT-009 endingDots", async (t) => {
     for (const d of dots) {
       assert.ok(d.angle >= 0 && d.angle < Math.PI * 2);
       assert.ok(d.speed > 0);
+      assert.equal(d.color, "#FFFFFF");
     }
     assert.equal(p0[0].x, 240);
     assert.equal(p0[0].y, 360);
+    assert.equal(p0[0].color, "#FFFFFF");
     const dist1 = Math.hypot(p1[0].x - 240, p1[0].y - 360);
     assert.ok(dist1 > 0);
+    assert.equal(p1[0].color, "#FFFFFF");
     assert.equal(pLate.length, 4);
     for (const pt of pLate) {
       assert.ok(Number.isFinite(pt.x) && Number.isFinite(pt.y));
+      assert.equal(pt.color, "#FFFFFF");
     }
+  });
+
+  await t.test("TC-080 多数ドット生成でもすべて #FFFFFF 一色であり白色以外を含まない", () => {
+    // Arrange
+    let seed = 0;
+    const rng = () => {
+      seed = (seed + 0.137) % 1;
+      return seed;
+    };
+    // Act
+    const dots = createDotField(64, rng);
+    const points = dotPositions(dots, 1234, 350, 360, 700, 720);
+    // Assert
+    assert.equal(ENDING_DOT_COLOR, "#FFFFFF");
+    assert.equal(dots.length, 64);
+    assert.equal(points.length, 64);
+    assert.ok(dots.every((d) => d.color === "#FFFFFF"));
+    assert.ok(points.every((pt) => pt.color === "#FFFFFF"));
   });
 });

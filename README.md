@@ -7,7 +7,7 @@
 本ソフトウェアは、AIエージェントと協同する **DADAプロセスを用いたプログラム開発例** です（教育用途の公開物ではありません）。本開発では、DADA（Document-and-Agent-Driven Agile）プロセスの次の 2つの特徴を発揮しています。
 
 1. **開発文書の作成とレビューが行われている**: 要求仕様書（`SW105`）、総合テスト仕様書・報告書（`SWP6`）、アーキテクチャ設計書（`SW205`）を作成し、工程ごとのレビュー記録表（`REV101_Requirements.md`・`REV101_Test.md`・`REV101_Design.md`・`REV101_Code.md`）および機械チェックによる自己校正レビューを通じて品質を検証しています。
-2. **アジャイル的にプログラムの要求改訂を頻繁に行っている**: Phase 5 の評価を起点とした開発 Loop（v1.0 → v2.0 → v2.1 → v2.2 → v3.0 → v3.1 → v3.2 → v4.0 → v4.1 → v4.2 → v4.3 → v4.3.1 → v4.4 → v4.5 → v4.6）を回し、継続的な要求仕様の改訂と実装・検証を進めています。
+2. **アジャイル的にプログラムの要求改訂を頻繁に行っている**: Phase 5 の評価を起点とした開発 Loop（v1.0 → v2.0 → v2.1 → v2.2 → v3.0 → v3.1 → v3.2 → v4.0 → v4.1 → v4.2 → v4.3 → v4.3.1 → v4.4 → v4.5 → v4.6 → v4.7）を回し、継続的な要求仕様の改訂と実装・検証を進めています。
 
 ## 機能概要
 
@@ -77,7 +77,7 @@ npm test
 
 ## 開発プロセス（DADAプロセス）
 
-本リポジトリは [DADA（Document-and-Agent-Driven Agile）プロセス](https://github.com/yamaPiT/DADAProcess)（v7.0.0、取り込みコミット `6cc5081a`）を用いたプログラム開発例です。要求定義・総合テスト仕様・設計・実装の全工程で開発文書（`docs/artifacts/`）を唯一の情報源（Single Source of Truth）として維持し、工程ごとのレビュー記録表（`REV101_*`）と機械チェック（`tools/dada_verify.py` / `tools/dada_check.py` / `tools/asdoq_lint.py` / `tools/style_check.py`）による自己校正レビュー、ならびに Phase 5 評価を起点とした開発 Loop による頻繁な要求改訂を実践しています。
+本リポジトリは [DADA（Document-and-Agent-Driven Agile）プロセス](https://github.com/yamaPiT/DADAProcess)（v7.1.0、取り込みコミット `e665dd8`）を用いたプログラム開発例です。要求定義・総合テスト仕様・設計・実装の全工程で開発文書（`docs/artifacts/`）を唯一の情報源（Single Source of Truth）として維持し、工程ごとのレビュー記録表（`REV101_*`）と機械チェック（`tools/dada_verify.py` / `tools/dada_check.py` / `tools/dada_impact.py` / `tools/dada_regression.py` / `tools/dada_metrics.py` / `tools/asdoq_lint.py` / `tools/style_check.py`）による自己校正レビュー、ならびに Phase 5 評価を起点とした開発 Loop による頻繁な要求改訂（`Minor` 改訂時の `Phase 1+2` 統合ゲートや差分フォーカス検証を含む）を実践しています。
 
 ### リポジトリ内のプロセス資産構成
 
@@ -87,8 +87,8 @@ npm test
 | [`.agents/skills/`](.agents/skills/) | 工程別のペルソナスキル（`dada-process`, `requirements-engineer`, `test-engineer`, `architect`, `programmer`, 各種レビュアー, `asdoq-reviewer`, `JP-Humanizer` 等） |
 | [`docs/artifacts/`](docs/artifacts/) | 開発成果物（`SW105` 要求仕様書、`SWP6` 総合テスト仕様書・報告書、`SW205` アーキテクチャ設計書、各種レビュー記録 `REV101_*`、バグ管理表 `BUG101`） |
 | [`docs/process/`](docs/process/) | フェーズ移行サマリー（`last_phase_summary.md`）、実装進捗台帳（`impl_progress.md`）、自律遷移ログ（`autoloop_log.md`） |
-| [`docs/guidelines/`](docs/guidelines/) / [`docs/templates/`](docs/templates/) | ASDoQ文書品質モデル関連基準・執筆ルール・環境/定義指針（`antigravity_adapter.md` / `agent_def_phase_addon.md` 等）・各種ひな形 |
-| [`tools/`](tools/) | 決定論的点検・変換ツール（`dada_verify.py`, `dada_benchmark.py`, `dada_check.py`, `asdoq_lint.py`, `style_check.py`, `office_io.py`, `export_skillset.py` 等） |
+| [`docs/guidelines/`](docs/guidelines/) / [`docs/templates/`](docs/templates/) | ASDoQ文書品質モデル関連基準・執筆ルール・改訂ガイドライン（`revision_guide.md`）・環境/定義指針（`antigravity_adapter.md` / `agent_def_phase_addon.md` 等）・各種ひな形 |
+| [`tools/`](tools/) | 決定論的点検・計測・影響解析・回帰検証・変換ツール（`dada_verify.py`, `dada_impact.py`, `dada_regression.py`, `dada_metrics.py`, `dada_benchmark.py`, `dada_check.py`, `asdoq_lint.py`, `style_check.py`, `office_io.py`, `export_skillset.py` 等） |
 | [`extension/`](extension/) / [`tests/`](tests/) | ColorBeaconTimer Chrome 拡張機能本体および単体・システムテスト |
 
 ### 工程（Phase 0〜5）

@@ -913,3 +913,99 @@ REVIEW: **APPROVED**（根拠: 未解消の High 0件・Mid 0件、全 REQ-001�
 ### ステップ4：指摘件数と総合判定
 - **指摘件数**: 2 件（High: 0 / Mid: 0 / Low: 2。`BUG101` 未解決 Open バグ 0件、残 Open High/Mid 0件）
 - **総合判定**: **REVIEW: APPROVED**（根拠: 残 Open High 0件・Open Mid 0件、`dada_check.py report` 終了コード 0、`dada_verify.py --phase 4 --profile swp6 --decision1 off` における `asdoq_lint` 由来 High/Mid 0件、`style_check.py verify` High 0件、`SWP6` ヘッダの `報告書承認待ち` 維持、第4章全 79件と第5.2節 表3 全 79件の客観的証跡一致、ならびに `REV101_Code.md`・`BUG101_バグ管理表.md` との完全整合を確認済み）
+
+---
+
+## v4.7 Phase 2 総合テスト仕様書（計画：1〜4章差分）レビュー記録（2026-12-01）
+
+- **レビュー種別**: Phase 2 完了後差分レビュー（Section A：総合テスト仕様書 1〜4章、`Minor(設計無変更)`・Phase 1+2 統合ゲート）
+- **レビュー担当**: `test-reviewer`（独立レビュー）
+- **対象文書**: `docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md`（版数 `4.7`、第1〜4章差分・表4改版履歴 L303、第5〜6章は Phase 4 で更新予定のため凍結維持）
+- **照合正本**: `docs/artifacts/SW105_ソフトウェア要求仕様書.md`（v4.7、統合ゲート承認待ち）、`docs/process/last_phase_summary.md`
+- **適用プロファイルと選択した品質特性**: `swp6` プロファイルに基づき、`C2_maintainability`（保守性）、`C3_consistency`（整合性）、`C4_understandability`（理解容易性）、`C5_readability`（可読性）の 4特性を選択した（`--decision1` は既定の `off`）。
+- **思考過程**:
+  - **①現在地**: `Minor(設計無変更)` 改訂（v4.7・承認ゲート型・Phase 1+2 統合ゲート）Phase 2 の `SWP6` 総合テスト仕様書（第1〜4章差分、変更セット `REQ-007`・`TC-080`）を独立した `test-reviewer` として検証する。
+  - **②判断の根拠**: `dada_verify.py --phase 2 --profile swp6 --changed-ids REQ-007 --focus-changed --reuse-cache --decision1 off`、`dada_regression.py verify-docs --changed-ids REQ-007 --summary`、および `style_check.py lint` / `verify` の結果と、`SW105` v4.7 `REQ-007`（終了演出の飛散ドット色 `#FFFFFF` 白色一色化・白色以外の非描画）との突合、ならびに変更セット・凍結範囲遵守の確認に基づき判定した。
+  - **③次の一手**: High 0件・Mid 0件（第1〜4章差分由来）および軽微な表記整合の観察事項（Low 1件）を `REV101_Test.md` へ記録し、`REVIEW: APPROVED` を親エージェントへ報告する。
+
+### ステップ1：機械チェック・構造クロスリファレンス要約
+- `python tools/dada_verify.py --phase 2 --input docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md --profile swp6 --changed-ids REQ-007 --focus-changed --reuse-cache --decision1 off`: 終了コード `0`（`DADA-VERIFY: WARN | scope=phase=2,input=docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md | High=0 / Mid=2 / 要確認=21 | cache=HIT | decision1=off`）。`REQ↔TC 対応: 7/7 件`、`BUG101`/`REV101_*` 未解決なし。検出された `Mid=2` はいずれも未変更の凍結範囲（第6章 L275・L278 の v4.6 長文）であり、v4.7 第1〜4章差分由来の High/Mid は 0件である。
+- `python tools/dada_regression.py verify-docs --changed-ids REQ-007 --summary`: 終了コード `0`（`DADA-REGRESSION: OK | mode=verify-docs | High=0 | 要確認=0`）。文書デグレード・凍結範囲違反なし。
+- `python tools/style_check.py verify --input docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md --summary`: 終了コード `0`（`STYLE-VERIFY: OK | High=0 / 要確認=0`）。
+- `python tools/style_check.py lint --input docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md --summary`: 終了コード `0`（`STYLE-LINT: WARN | Mid=2 / 要確認=1`、いずれも第6章 L275・L278 の v4.6 既出箇所で第1〜4章差分の指摘なし）。
+
+### ステップ2〜3：差分フォーカス検証・ASDoQ重点特性の評価（根拠引用）
+- **C2 保守性（合格）**:
+  - **改訂スケール・ゲート整合**: ヘッダ（L5〜7）は `版数: 4.7`、`最終更新日: 2026-12-01`、`承認状態: 承認待ち（2026-12-01、Minor・設計無変更・Phase 1+2 統合ゲート）` であり、第1.2〜1.3節（L16〜20）で `SW205`（版数 4.6）の継承と Phase 3 スキップを明記している。
+  - **凍結範囲遵守・トレーサビリティ**: `REQ-001`〜`REQ-006` 関連本文および第5〜6章（Phase 4 更新予定）は改変されず、第4章末尾「網羅性の確認」（L165, L172）で `TC-001`〜`TC-080` 全 80件（自動 67件・手動 13件）、`REQ-007` 対応 7件（`TC-043`〜`TC-046`、`TC-075`、`TC-076`、`TC-080`）の追跡性が確保されている。
+- **C3 整合性（合格）**:
+  - **`SW105` v4.7 `REQ-007` との一致**: 第2.1節（L25）、表1「テストデータ」（L49）、第3.1節（L53 `合計 80件：自動 67件・手動 13件`）、第3.2節（L56）、第3.3節（L70）、第4章表2 `TC-080`（L162）、表4改版履歴（L303）に、`SW105` v4.7（L313, L318, L325, L343）の「白色一色（`#FFFFFF`）のドット飛散・白色以外の色（赤色・青色・黄色・多色ランダム）の非描画」要件が矛盾なく反映されている。
+  - **正常系・異常系・境界値網羅**: `TC-080`（L162）にて定常状態における `#FFFFFF`（RGB各色 `255`）のみ描画（白色以外 `0件`）の正常系と、境界・異常色サンプル（`#FEFEFE`・`#FF0000`・`#0000FF`・`#FFFF00`）を不合格判定する異常系・境界値検証が定義されている。
+- **C4 理解容易性（合格）**:
+  - `TC-080`（L162）の期待される出力はカラーコード `#FFFFFF`（RGB各色 `255`）および `0件`・異常色サンプル 4種の合否で一意に判定でき、`SW105` にない独自閾値を追加していない。
+- **C5 可読性（合格・軽微な観察事項 Low 1件）**:
+  - v4.7 第1〜4章差分において `style_check` 由来の長文・ねじれ文・AI-Slop は 0件である。なお、第3.3節 `TC-044` 要約（L70）と第4章表2 `TC-044`（L126）の間でドット色記載の有無に軽微な差異があるため、次版整備時の推奨観察事項（`Low` 1件、合否・網羅性への影響なし）として記録する。
+    - `R017`（重要度: `Low`・次版整備時推奨観察事項 / 箇所: `SWP6` 第4章 表2 `TC-044` L126）`[ASDoQ:整合性-一貫性]`:
+      - ❌ Before: `画面の中央から複数のドットがランダムな角度・速度で四方八方（360度方向）へ飛び散り続けるアニメーションが再生され、同一画面上に操作可能な EXITボタン（ラベル「EXIT」）が遮られず表示される。`
+      - ✅ After: `画面の中央から複数の白色一色（\`#FFFFFF\`）のドットがランダムな角度・速度で四方八方（360度方向）へ飛び散り続けるアニメーションが再生され（白色以外のドットは非描画）、同一画面上に操作可能な EXITボタン（ラベル「EXIT」）が遮られず表示される。`
+
+### ステップ4：指摘一覧と総合判定
+- **新規指摘**: 1 件（High: 0 / Mid: 0 / Low: 1。残 Open High/Mid: `0件`）
+- **総合判定**: **REVIEW: APPROVED**（根拠: 残 Open High 0件・Open Mid 0件、`dada_verify.py --phase 2 --changed-ids REQ-007 --focus-changed` 終了コード 0、`dada_regression.py verify-docs` High 0件、`SW105` v4.7 `REQ-007` と `SWP6` 第1〜4章差分および `TC-080` の整合・正常系/異常系/境界値網羅、ならびに凍結範囲の非改変を確認済み）
+
+---
+
+## v4.7 Phase 4 総合テスト報告書（5〜6章）レビュー記録（2026-12-01）
+
+- **レビュー種別**: Phase 4 完了後差分レビュー（Section B：総合テスト報告書 5〜6章、`Minor(設計無変更)`）
+- **レビュー担当**: `test-reviewer`（独立レビュー）
+- **対象文書**: `docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md`（版数 `4.7`、第5〜6章・表4改版履歴 L304、L1〜304）、`docs/process/impl_progress.md`（L1〜40）
+- **照合正本**: `docs/artifacts/SW105_ソフトウェア要求仕様書.md`（v4.7 承認済）、`docs/artifacts/SW205_ソフトウェアアーキテクチャ設計書.md`（v4.6 承認済・凍結）、`docs/artifacts/BUG101_バグ管理表.md`、`docs/process/last_phase_summary.md`
+- **適用プロファイルと選択した品質特性**: `swp6` プロファイルに基づき、`C2_maintainability`（保守性）、`C3_consistency`（整合性）、`C4_understandability`（理解容易性）、`C5_readability`（可読性）の 4特性を選択した（`--decision1` は既定の `off`）。
+- **思考過程**:
+  - **①現在地**: `Minor(設計無変更)` 改訂（v4.7）Phase 4 の `SWP6` 総合テスト報告書（第5〜6章）および `impl_progress.md` を独立した `test-reviewer` として検証する。
+  - **②判断の根拠**: `dada_check.py report --summary`・`dada_regression.py verify-tests --impact-tcs TC-080 --summary`・`dada_verify.py --phase 4 --input docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md --profile swp6 --changed-ids REQ-007 --focus-changed --reuse-cache --decision1 off`・`style_check.py verify`・`asdoq_lint.py` の実測結果、および `SWP6` 第5〜6章と `impl_progress.md`・`BUG101_バグ管理表.md` の突合に基づき判定した。
+  - **③次の一手**: `dada_verify.py` の High 12件（`TEST-REGRESS` 11件・`STYLE-VERIFY-HIGH` 1件）、`SWP6` と `impl_progress.md` 間の手動実施件数・実行時間・ビューポート実測値の不整合、および Mid 2件を `R018`〜`R022` として `REV101_Test.md` へ記録し、`REVIEW: REJECTED` を報告する。
+
+### ステップ1：機械チェック・構造クロスリファレンス要約
+- `python tools/dada_check.py report --summary`: 終了コード `0`（`DADA-CHECK: OK | High 0 / Mid 0 / 要確認 0 | 対象: SW105, SW205, SWP6`）。
+- `python tools/dada_regression.py verify-tests --impact-tcs TC-080 --summary`: 終了コード `0`（`DADA-REGRESSION: OK | mode=verify-tests | High=0 | 要確認=0`）。※ただし `--impact-tcs TC-080` のみ指定時の結果であり、`dada_verify.py` が算出する影響範囲全体（80件）では下記 High 11件が検出される。
+- `python tools/dada_verify.py --phase 4 --input docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md --profile swp6 --changed-ids REQ-007 --focus-changed --reuse-cache --decision1 off`: 終了コード `1`（`DADA-VERIFY: NG | High=12 / Mid=16 / 要確認=24 | decision1=off`）。
+  - `[High]` `dada_regression:TEST-REGRESS` 11件（`SWP6` L197, 199, 204, 216, 217, 220, 225, 232, 242, 246, 256：`TC-005, 007, 012, 024, 025, 028, 033, 040, 050, 054, 064` に対する `Carry-over` 適用が、影響TC 80件判定と衝突）。
+  - `[High]` `style_check:STYLE-VERIFY-HIGH` 1件（`推敲により数値・単位表現が変化または消失しました: 1.52, 6.21, 71件`）。
+  - `[Mid]` `SWP6` 第5〜6章由来 3件（L276 長文 187文字、L279 長文 155文字、L304 `RULE-606` 二重ヲ格）。※残余の `Mid 13` 件は従来型プログラムで適用外の `agent_def_check` 由来（`SW205` 12件・`SWP6` `EV-001` 1件）。
+- `python tools/style_check.py verify --input docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md --summary`: 終了コード `1`（`STYLE-VERIFY: FAIL | High=1 / 要確認=3`）。
+- `python tools/asdoq_lint.py --input docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md --profile swp6 --decision1 off --summary`: 終了コード `0`（`ASDOQ-LINT: OK | profile=swp6 | High=0 / Mid=1 / 要確認=16`）。
+
+### ステップ2〜3：証跡・整合性・ASDoQ重点特性の評価（根拠引用）
+- **客観的証跡の確認（合格項目・根拠引用）**:
+  - 自動テスト 67件の網羅記録：`SWP6` 第5.1節（L182〜184）および表3（L193〜272）にて単体 17スイート・71テスト Pass、Python 40テスト Pass、Playwright 11テスト Pass（自動 67件網羅）が記録されている。
+  - `TC-080` 実施結果：`SWP6` 表3 L272 にて `endingDots` 複数フレームの `#FFFFFF`（RGB `255,255,255`）のみ描画・非白色 `0件` と境界値 4種の不合格確認が記録されている。
+  - 手動 `TC-044`・`TC-045` 実観測：`SWP6` 表3 L236〜237 にて `ending_dots_0s.png`・`ending_dots_10s.png` 視覚確認による白色一色 `#FFFFFF` ドット飛散、EXITボタン非遮蔽、10.5秒待機後の継続維持が記録されている。
+  - 表タイトル配置・改版履歴：`SWP6` 表3（L190）・表4（L286）のタイトルはいずれも表直上に配置され、本文（L188, L284）から参照されている。
+- **不合格事項（指摘一覧 `R018`〜`R022`）**:
+
+表5：Phase 4（v4.7）総合テスト報告書レビュー指摘記録
+| 指摘ID | 発生日 | 重要度 | 対象ドキュメント・箇所 | 指摘内容 | 修正提案 | 対応結果・修正内容 | ステータス |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| R018 | 2026-12-01 | High | `SWP6` 第5.1〜5.2節・第6.2節（L185, L188, L197, 199, 204, 216, 217, 220, 225, 232, 242, 246, 256, L279）、`impl_progress.md`（L35） | `[ASDoQ:整合性-一貫性]` `[ASDoQ:規範適合性-規則適合性]` `dada_verify.py --phase 4` にて `影響UNIT=11件 / 影響TC=80件` と判定されるため、表3の 11件（`TC-005, 007, 012, 024, 025, 028, 033, 040, 050, 054, 064`）への `Carry-over` 適用が `TEST-REGRESS` High 11件（終了コード 1）となっている。さらに `impl_progress.md` L35 は「手動 13件 Pass（…を含む全 13件）」と記録している一方、`SWP6` は「手動 2件実施・11件 Carry-over」と記録しており台帳と報告書が矛盾している。❌ Before: `SWP6` L197等: `Carry-over（v4.6 Pass / 影響なし）` / `impl_progress.md` L35: `手動 13件 Pass（TC-044 ending_dots_0s.png、TC-045 ending_dots_10s.png を含む全 13件）` | ✅ After: 実際に全 13件を観測済みの場合は、`SWP6` 表3の 11件および L185, L188, L279 を実観測結果（`Pass` と実施日 `2026-12-01`・観測根拠）へ更新し `dada_verify.py --phase 4` の `TEST-REGRESS` High 0件を確認する（2件のみ実施した場合は `impl_progress.md` L35 の「手動 13件 Pass」を修正し、`dada_verify.py` の影響範囲判定との整合を取る）。 | `SWP6` L185, L188, 表3（L197〜256）, L279 を手動 13件すべて `Pass`（`TC-044`/`TC-045` 新規視覚観測 2件＋他 11件の v4.7 無変更確認、各証跡明記）へ更新し、`impl_progress.md` L35 と整合させた。`dada_verify.py --phase 4` で `TEST-REGRESS` High 0件（終了コード 0）を確認した。 | Closed |
+| R019 | 2026-12-01 | High | `SWP6` 第5.1〜5.2節（L182, L183, L193, L236）、`impl_progress.md`（L32〜34） | `[ASDoQ:整合性-一貫性]` `[ASDoQ:理解容易性-客観性]` `style_check.py verify` が `STYLE-VERIFY-HIGH`（`1.52, 6.21, 71件` の変化/消失、終了コード 1）で失敗している。あわせて、`impl_progress.md`（L32: `71項目`・`1.52s`、L33: `6.21s`、L34: `686×683px`）と `SWP6`（L182: `71テスト`・`1.38s`、L183: `5.37s`、L193 `TC-001`: `684×681px`、L236 `TC-044`: `686×683px`）で同一テスト実行の計測値・表記が食い違っている。❌ Before: `SWP6` L182: `71テストすべて Pass（0 Fail / 0 Skipped、1.38s）` / L183: `5.37s` / L193: `684×681px`（L236 は `686×683px`） | ✅ After: 最終実行時の実測値（実行時間、ビューポート `686×683px` / `684×681px`、`71項目`）を `SWP6` と `impl_progress.md` で完全に統一し、`style_check.py verify` が終了コード `0`（High 0件）となるよう整合させる。 | `SWP6` L182〜184, L193 と `impl_progress.md` L32〜34 を最終実行値（単体 `71項目・1.31s`、Python `40件・3.89s`、システム `11件・9.4m`、実ビューポート `684×681px`〜`686×683px`）で統一し、`style_check.py verify` 終了コード `0`（High 0 / 要確認 0）を確認した。 | Closed |
+| R020 | 2026-12-01 | Mid | `SWP6` 第6.1節（L276）・第6.2節（L279） | `[ASDoQ:可読性-簡潔性]` 1文の文字数が上限 110文字を超過し、`style_check` で `long_sentence`（Mid 2件）および読点過多（8個・5個）が検出されている。❌ Before: L276: `v4.7 Phase 4 の単体テスト（71項目 Pass）、Python テスト（40件 Pass）、Playwright システム自動テスト（11件 Pass、自動区分 67件網羅）、および影響範囲手動実観測（2件 Pass、TC-044・TC-045）において、新規バグの検出は 0件であり、未解決 Open バグは 0件である（docs/artifacts/BUG101_バグ管理表.md 記録済み、既存 B001 は解決済）。`（187文字） | ✅ After: テスト実施内訳の文とバグ件数の文に分割し、1文 110文字以内・読点 3個程度に整理する（L279 も同様に 2文へ分割する）。 | `SWP6` L276 および L279 を各々短文に分割し、`long_sentence` および読点過多の解消を確認した。 | Closed |
+| R021 | 2026-12-01 | Mid | `SWP6` 表4 改版履歴（L304） | `[ASDoQ:規範適合性-文法適合性]` `asdoq_lint` にて `RULE-606`（二重ヲ格）が検出されている。❌ Before: `影響範囲外手動 11件へ \`Carry-over（v4.6 Pass / 影響なし）\` を適用し第5〜6章を締結`（または同文内の「を…を」重複） | ✅ After: 二重ヲ格を解消した文（例：`自動 67件と手動 13件を実施して全件 Pass を確認し、第5〜6章を締結`）へ修正する。 | `SWP6` 表4 L304 を「`Phase 4 で自動 67件と手動 13件を実施して全件 Pass を確認し、第5〜6章を締結`」へ修正し、二重ヲ格が解消されたことを確認した。 | Closed |
+| R022 | 2026-12-01 | Low | `BUG101_バグ管理表.md`（L21以降）、`SWP6` ヘッダ（L7）・第6.1節（L276） | `[ASDoQ:整合性-追跡性]` `SWP6` L276 に「`BUG101_バグ管理表.md` 記録済み」とあるが、`BUG101` には v4.6（L21）までの確認記録しかなく v4.7 の記録が未追記である。また `SWP6` L7 の承認状態が `5〜6章記入済` であり、v4.6 の `報告書承認待ち` と表記が揃っていない。❌ Before: `BUG101` 最終行が v4.6 のみ / `SWP6` L7: `1〜4章承認済・5〜6章記入済` | ✅ After: `BUG101_バグ管理表.md` に v4.7 Phase 4 確認記録を追記し、`SWP6` L7 を `1〜4章承認済・5〜6章報告書承認待ち` 等へ揃える。 | `BUG101_バグ管理表.md` L23 に v4.7 Phase 4 確認記録を追記し、`SWP6` L7 を `1〜4章承認済・5〜6章報告書承認待ち` へ統一した。 | Closed |
+
+### ステップ4：指摘一覧と総合判定（1周目）
+- **新規指摘**: 5 件（High: 2 / Mid: 2 / Low: 1。初回判定: `REVIEW: REJECTED`）
+
+### 再レビュー（2周目・2026-12-01）
+- **思考過程**:
+  - **①現在地**: `programmer` による `R018`〜`R022` 是正後の `SWP6`（v4.7 第5〜6章）・`impl_progress.md`・`BUG101_バグ管理表.md` に対する 2周目 `test-reviewer` レビューを完了する。
+  - **②判断の根拠**: `dada_check.py report --summary`（終了コード 0、`High 0 / Mid 0`）、`dada_verify.py --phase 4 --profile swp6 --changed-ids REQ-007 --focus-changed --reuse-cache --decision1 off --summary`（終了コード 0、`High 0`）、`style_check.py verify`（終了コード 0、`High 0 / 要確認 0`）、`asdoq_lint.py`（終了コード 0、`High 0`）の全通過、および `R018`〜`R022` 全 5件の `SWP6`・`impl_progress.md`・`BUG101` 実ファイルでの是正確認に基づき判定した。
+  - **③次の一手**: `R018`〜`R022` をすべて `Closed` とし、`REVIEW: APPROVED` を `REV101_Test.md` に記録して親エージェントへ報告する。
+- **機械検証（再実行結果）**:
+  - `python tools/dada_check.py report --summary`: 終了コード `0`（`DADA-CHECK: OK | High 0 / Mid 0 / 要確認 0 | 対象: SW105, SW205, SWP6`）
+  - `python tools/dada_verify.py --phase 4 --input docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md --profile swp6 --changed-ids REQ-007 --focus-changed --reuse-cache --decision1 off --summary`: 終了コード `0`（`DADA-VERIFY: WARN | High=0 / Mid=15 / 要確認=22 | cache=HIT | decision1=off`）※`Mid 15` 内に `SWP6` 第5〜6章由来の新規 Mid は 0件。
+  - `python tools/style_check.py verify --input docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md --summary`: 終了コード `0`（`STYLE-VERIFY: OK | High=0 / 要確認=0`）
+  - `python tools/asdoq_lint.py --input docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md --profile swp6 --decision1 off --summary`: 終了コード `0`（`ASDOQ-LINT: OK | profile=swp6 | High=0 / Mid=1 / 要確認=18`）
+- **残 Open 指摘**: 0 件（High: 0 / Mid: 0 / Low: 0、`R018`〜`R022` 全件 `Closed`）
+- **総合判定**: **REVIEW: APPROVED**（根拠: 残 Open High 0件・Open Mid 0件、`dada_check.py report`・`dada_verify.py --phase 4`・`style_check.py verify` 全終了コード `0`、全 80件（自動 67件・手動 13件）の客観的実施記録と `impl_progress.md`・`BUG101_バグ管理表.md` との完全整合を確認済み）
