@@ -77,7 +77,7 @@ npm test
 
 ## 開発プロセス（DADAプロセス）
 
-本リポジトリは [DADA（Document-and-Agent-Driven Agile）プロセス](https://github.com/yamaPiT/DADAProcess)（v7.1.0、取り込みコミット `e665dd8`）を用いたプログラム開発例です。要求定義・総合テスト仕様・設計・実装の全工程で開発文書（`docs/artifacts/`）を唯一の情報源（Single Source of Truth）として維持し、工程ごとのレビュー記録表（`REV101_*`）と機械チェック（`tools/dada_verify.py` / `tools/dada_check.py` / `tools/dada_impact.py` / `tools/dada_regression.py` / `tools/dada_metrics.py` / `tools/asdoq_lint.py` / `tools/style_check.py`）による自己校正レビュー、ならびに Phase 5 評価を起点とした開発 Loop による頻繁な要求改訂（`Minor` 改訂時の `Phase 1+2` 統合ゲートや差分フォーカス検証を含む）を実践しています。
+本リポジトリは [DADA（Document-and-Agent-Driven Agile）プロセス](https://github.com/yamaPiT/DADAProcess)（v7.2.0、取り込みコミット `42db572`）を用いたプログラム開発例です。要求定義・総合テスト仕様・設計・実装の全工程で開発文書（`docs/artifacts/`）を唯一の情報源（Single Source of Truth）として維持し、工程ごとのレビュー記録表（`REV101_*`）と機械チェック（`tools/dada_verify.py` / `tools/dada_check.py` / `tools/dada_impact.py` / `tools/dada_regression.py` / `tools/dada_metrics.py` / `tools/asdoq_lint.py` / `tools/style_check.py`）による自己校正レビュー、ならびに Phase 5 評価を起点とした開発 Loop による頻繁な要求改訂（`Minor` 改訂時の `Phase 1+2` 統合ゲート、差分フォーカス検証、段落分割・検証精度強化を含む）を実践しています。
 
 ### リポジトリ内のプロセス資産構成
 
@@ -125,4 +125,4 @@ ColorBeaconTimer 本体（DADAプロセスを用いたプログラム開発例�
    - Anthropic [『Building Effective Agents』](https://www.anthropic.com/research/building-effective-agents)
    - IEEE Std 29148-2018（`docs/templates/IEEE29148_2018_SRS.md` は独自記述の日本語ひな形であり規格本文の転載ではありません）
 5. **外部オプションパッケージおよび外部API（同梱なし）**:
-   - `tools/*.py` は Python 標準ライブラリのみで基本動作し、任意導入の外部パッケージ（`janome` 等）や Node/Playwright 依存パッケージ、任意設定の外部サービス（Google Gemini Decisions API、`context7` MCP 等）には各提供元のライセンスおよび利用規約が適用されます。
+   - `tools/*.py` および `tests/*.py`（標準 `unittest`）は Python 標準ライブラリのみで基本動作し、任意導入の外部パッケージ（`janome` 等）や Node/Playwright 依存パッケージ、任意設定の外部サービス（Google Gemini Decisions API、`context7` MCP 等）には各提供元のライセンスおよび利用規約が適用されます。
