@@ -83,11 +83,11 @@ npm test
 
 ## 開発プロセス（DADAプロセス）
 
-本リポジトリは [DADA（Document-and-Agent-Driven Agile）プロセス](https://github.com/yamaPiT/DADAProcess)（v7.2.0、取り込みコミット `42db572`）を用いたプログラム開発例です。要求定義・総合テスト仕様・設計・実装の全工程で開発文書（`docs/artifacts/`）を唯一の情報源（Single Source of Truth）として維持しています。
+本リポジトリは [DADA（Document-and-Agent-Driven Agile）プロセス](https://github.com/yamaPiT/DADAProcess)（v7.2.2、取り込みコミット `6c40ebc`）を用いたプログラム開発例です。要求定義・総合テスト仕様・設計・実装の全工程で開発文書（`docs/artifacts/`）を唯一の情報源（Single Source of Truth）として維持しています。
 
 工程ごとのレビュー記録表（`REV101_*`）と機械チェックツールによる自己校正レビューを組み合わせています。対象ツールは `tools/dada_verify.py` / `tools/dada_check.py` / `tools/dada_impact.py` / `tools/dada_regression.py` / `tools/dada_metrics.py` / `tools/asdoq_lint.py` / `tools/style_check.py` です。
 
-さらに Phase 5 評価を起点とした開発 Loop による頻繁な要求改訂を実践しています。`Minor` 改訂時の `Phase 1+2` 統合ゲート、差分フォーカス検証、および段落分割・検証精度強化も活用しています。
+さらに Phase 5 評価を起点とした開発 Loop による頻繁な要求改訂を実践しています。`Minor` 改訂時の `Phase 1+2` 統合ゲート、差分フォーカス検証、段落分割・検証精度強化に加え、`--decision1 auto` 既定化と課金切れ・通信障害時のローカル自動フォールバックも活用しています。
 
 ### リポジトリ内のプロセス資産構成
 
