@@ -83,11 +83,11 @@ npm test
 
 ## 開発プロセス（DADAプロセス）
 
-本リポジトリは [DADA（Document-and-Agent-Driven Agile）プロセス](https://github.com/yamaPiT/DADAProcess)（v7.2.2、取り込みコミット `6c40ebc`）を用いたプログラム開発例です。要求定義・総合テスト仕様・設計・実装の全工程で開発文書（`docs/artifacts/`）を唯一の情報源（Single Source of Truth）として維持しています。
+本リポジトリは [DADA（Document-and-Agent-Driven Agile）プロセス](https://github.com/yamaPiT/DADAProcess)（v7.2.3、取り込みコミット `90ecedb`）を用いたプログラム開発例です。要求定義・総合テスト仕様・設計・実装の全工程で開発文書（`docs/artifacts/`）を唯一の情報源（Single Source of Truth）として維持しています。
 
 工程ごとのレビュー記録表（`REV101_*`）と機械チェックツールによる自己校正レビューを組み合わせています。対象ツールは `tools/dada_verify.py` / `tools/dada_check.py` / `tools/dada_impact.py` / `tools/dada_regression.py` / `tools/dada_metrics.py` / `tools/asdoq_lint.py` / `tools/style_check.py` です。
 
-さらに Phase 5 評価を起点とした開発 Loop による頻繁な要求改訂を実践しています。`Minor` 改訂時の `Phase 1+2` 統合ゲート、差分フォーカス検証、段落分割・検証精度強化に加え、`--decision1 auto` 既定化と課金切れ・通信障害時のローカル自動フォールバックも活用しています。
+さらに Phase 5 評価を起点とした開発 Loop による頻繁な要求改訂を実践しています。`Minor` 改訂時の `Phase 1+2` 統合ゲート、差分フォーカス検証、段落分割・検証精度強化に加え、`--decision1 auto` 既定化と課金切れ・通信障害時のローカル自動フォールバックも活用しています。あわせて v7.2.3 で導入された `office_io.py` の Office/PDF 変換修正、汎用配布 ZIP 生成 CLI（`tools/package_release.py`）、大規模 Phase 4 向けの省クオータ段階実行、および Phase 5 軽量文書修正ルールも取り込んでいます。
 
 ### リポジトリ内のプロセス資産構成
 
@@ -98,7 +98,7 @@ npm test
 | [`docs/artifacts/`](docs/artifacts/) | 開発成果物（`SW105` 要求仕様書、`SWP6` 総合テスト仕様書・報告書、`SW205` アーキテクチャ設計書、各種レビュー記録 `REV101_*`、バグ管理表 `BUG101`） |
 | [`docs/process/`](docs/process/) | フェーズ移行サマリー（`last_phase_summary.md`）、実装進捗台帳（`impl_progress.md`）、自律遷移ログ（`autoloop_log.md`） |
 | [`docs/guidelines/`](docs/guidelines/) / [`docs/templates/`](docs/templates/) | ASDoQ文書品質モデル関連基準・執筆ルール・改訂ガイドライン（`revision_guide.md`）・環境/定義指針（`antigravity_adapter.md` / `agent_def_phase_addon.md`）・各種ひな形 |
-| [`tools/`](tools/) | 決定論的点検・計測・影響解析・回帰検証・変換ツール（`dada_verify.py`, `dada_impact.py`, `dada_regression.py`, `dada_metrics.py`, `dada_benchmark.py`, `dada_check.py`, `asdoq_lint.py`, `style_check.py`, `office_io.py`, `export_skillset.py`） |
+| [`tools/`](tools/) | 決定論的点検・計測・影響解析・回帰検証・変換ツール（`dada_verify.py`, `dada_impact.py`, `dada_regression.py`, `dada_metrics.py`, `dada_benchmark.py`, `dada_check.py`, `asdoq_lint.py`, `style_check.py`, `office_io.py`, `export_skillset.py`, `package_release.py`） |
 | [`extension/`](extension/) / [`tests/`](tests/) | ColorBeaconTimer Chrome 拡張機能本体および単体・システムテスト |
 
 ### 工程（Phase 0〜5）
