@@ -1009,3 +1009,86 @@ REVIEW: **APPROVED**（根拠: 未解消の High 0件・Mid 0件、全 REQ-001�
   - `python tools/asdoq_lint.py --input docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md --profile swp6 --decision1 off --summary`: 終了コード `0`（`ASDOQ-LINT: OK | profile=swp6 | High=0 / Mid=1 / 要確認=18`）
 - **残 Open 指摘**: 0 件（High: 0 / Mid: 0 / Low: 0、`R018`〜`R022` 全件 `Closed`）
 - **総合判定**: **REVIEW: APPROVED**（根拠: 残 Open High 0件・Open Mid 0件、`dada_check.py report`・`dada_verify.py --phase 4`・`style_check.py verify` 全終了コード `0`、全 80件（自動 67件・手動 13件）の客観的実施記録と `impl_progress.md`・`BUG101_バグ管理表.md` との完全整合を確認済み）
+
+---
+
+## 今回のレビュー（Phase 2 計画 v4.8 Minor・軽微設計差分 開発Loop改訂、2026-12-08）
+
+- **レビュー種別**: Phase 2 完了後差分レビュー（Section A：総合テスト仕様書 1〜4章、`Minor(軽微設計差分)`・Phase 1+2 統合ゲート）
+- **レビュー担当**: `test-reviewer`（独立レビュー）
+- **対象文書**: `docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md`（版数 `4.8`、第1〜4章差分＋第5〜6章未実施リセット＋表4改版履歴、L1〜255）
+- **照合正本**: `docs/artifacts/SW105_ソフトウェア要求仕様書.md`（版数 `4.8`、統合ゲート承認待ち）、`docs/process/last_phase_summary.md`、`docs/process/check_report.md`
+- **適用プロファイルと選択した品質特性**: `swp6` プロファイルに基づき、`C2_maintainability`（保守性）、`C3_consistency`（整合性）、`C4_understandability`（理解容易性）、`C5_readability`（可読性）の 4特性を選択した（`--decision1 auto` 実行時、APIキー未設定/外部通信なし環境のためローカルルールベース `off (local_rule_fallback)` へ自動切替）。
+- **思考過程**:
+  - **①現在地**: `Minor(軽微設計差分)` 改訂（v4.8・承認ゲート型・Phase 1+2 統合ゲート）Phase 2 の `SWP6` 総合テスト仕様書（第1〜4章差分、変更セット起点 `REQ-001`・`REQ-005`・`REQ-006`、更新対象 23件＋新規 `TC-081`、第5〜6章未実施リセット）を独立した `test-reviewer` として検証する。
+  - **②判断の根拠**: `dada_regression.py verify-docs`（変更対象 ID 指定時 `High=0`）、`style_check.py lint` / `verify`（いずれも `Mid=0 / High=0 / 要確認=0`）、`asdoq_lint.py --profile swp6`（`High=0 / Mid=0 / 要確認=0`）、および `dada_verify.py` による ID 整合（`REQ↔TC 7/7`）の検証結果に加え、`SW105` v4.8 との全件突合、設計非先取り（`GainNode`・`AudioContext`・新規 `.wav` ファイル名・DOM ID 非露出・`TBD` 維持）、`SW205（版数 4.8）` 参照整合、凍結 `TC` の非改変・無矛盾確認に基づき判定した。
+  - **③次の一手**: 指摘 0件（High: 0 / Mid: 0 / Low: 0）および合格根拠引用を `REV101_Test.md` へ記録し、`REVIEW: APPROVED` として親エージェントへ報告する。
+
+### ステップ1：機械チェック・構造クロスリファレンス要約
+- `python tools/style_check.py lint --input docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md --summary`: 終了コード `0`（`STYLE-LINT: OK | file=docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md | Mid=0 / 要確認=0`）。
+- `python tools/style_check.py verify --input docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md --summary`: 終了コード `0`（`STYLE-VERIFY: OK | file=docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md | High=0 / 要確認=0`）。
+- `python tools/dada_regression.py verify-docs --changed-ids REQ-001 REQ-005 REQ-006 TC-008 TC-013 TC-033 TC-035 TC-039 TC-040 TC-041 TC-042 TC-050 TC-054 TC-056 TC-060 TC-061 TC-062 TC-063 TC-064 TC-065 TC-066 TC-067 TC-068 TC-069 TC-073 TC-078 --summary`: 終了コード `0`（`DADA-REGRESSION: OK | mode=verify-docs | High=0 | 要確認=7`）。凍結対象 `TC` への無断改変は `0件` である。`要確認 7件` は変更対象 ID 内の正当な仕様変更（`TC-008`/`TC-054` から `TC-050`/`TC-056` への `1970`/`80` 移動および 2行→3行増、`TC-035`/`TC-065` の `4.6`→`4.8` 更新、`TC-042` の `第2・第3シーン`→`第2〜第4シーン` 表記変更）のみであることを確認した。
+- `python tools/asdoq_lint.py --input docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md --profile swp6 --decision1 auto`: 終了コード `0`（`ASDOQ-LINT: OK | profile=swp6 | High=0 / Mid=0 / 要確認=0 | DECISION1_MODE=off (local_rule_fallback)`）。6大品質特性スコアはいずれも `100.0`、構造クロスリファレンスでも希薄見出し・図表キャプション違反・未定義参照は 0件である。
+- `python tools/dada_verify.py` の挙動確認:
+  - `--changed-ids` に `REQ-*` と `TC-*` を混在させて `--focus-changed` を実行すると、`dada_impact` が `SW105` 上の起点 ID 不在として終了コード `2`（`起点IDが対象文書に存在しません: TC-008, ...`）で停止する。
+  - `--changed-ids REQ-001 REQ-005 REQ-006 --focus-changed` で実行すると、`REQ↔TC 対応: 7/7 件`、`BUG101`/`REV101_*` 未解決なし、`asdoq_lint` 由来の High/Mid 0件が確認される一方、`dada_regression` 連携部が推移閉包の連動更新 `TC`（`TC-008` 等 23件）を除外しないため `DOC-DEGRADE` High 23件として報告される（上記 `dada_regression.py` 直接実行により、連動更新 23件以外の凍結 `TC` 改変 0件を確認済み）。また `SW205` の `要確認 5件` は既存の承認済み v4.6 `SW205` の構造警告であり、Phase 2 `SWP6` 由来の欠陥ではない。
+
+### ステップ2〜3：差分フォーカス検証・ASDoQ重点特性の評価（根拠引用）
+- **C2 保守性（合格）**:
+  - **改訂スケール・ゲート・`SW205` 参照版数整合**: ヘッダ（L5〜7）は `版数: 4.8`、`最終更新日: 2026-12-08`、`承認状態: 計画承認待ち（2026-12-08、Minor・軽微設計差分・Phase 1+2 統合ゲート）` である。第1.2節（L19）で現行継承版 `SW205`（`版数: 4.6 継承。Phase 3 で v4.8 軽微設計差分を確定予定`）を明示し、第1.3節（L24）・第2.2節（L38）・`TC-035`（L149）・`TC-065`（L179）・表4（L255）では Phase 3 で確定予定の参照先を `SW205（版数 4.8）` で統一している。
+  - **設計詳細非先取りと `TBD` 解消計画**: 第2.2節（L38）で「設計詳細およびツール具体名を先取りしない」と明記し、表1（L45〜59）の設計依存項目 15件（新設の `オリジナル・宇宙高周波鼓動音楽曲の 3要素（高周波持続成分・低周波鼓動パルス周期・ステレオ空間残響左右差分）の計測手段` L50 を含む）を `TBD（Phase 3 の SW205 で確定する）` としている。文書全体で `GainNode`・`AudioContext`・新規 `.wav` ファイル名・DOM ID・`Playwright`・`node:test`・`VOICEVOX` 等の設計/ツール具体名の先取りは 0件である（`juwacchi.wav` のみ既存凍結資産名として `TC-041`/`TC-071` に継承）。
+  - **トレーサビリティ・網羅性**: 第4章末尾「網羅性の確認」（L198〜205）で全 `REQ-001`〜`REQ-007`（7/7件）から `TC-001`〜`TC-081`（合計 81件：自動 68件・手動 13件）への追跡性が確保され、表2実件数（自動 68件・手動 13件、`REQ-001`: 34件〜`REQ-007`: 7件）と完全一致している。
+- **C3 整合性（合格）**:
+  - **`SW105` v4.8 第3・第4シーン文言と BGM 仕様の一字一句一致**:
+    1. 第3シーン（連想ゲーム2）: `TC-008`（L122）・`TC-054`（L168）にて、タイトル「`連想ゲーム2 / Association Game 2`」と日本語3行・空行・英語3行（3行目「`・流れる曲は宇宙をイメージする高周波音に心臓の鼓動音が重なるオリジナル音楽`」／「`• The music playing is an original piece layering a heartbeat-like pulse over a high-frequency cosmic tone.`」）が `SW105`（L180〜187）と一字一句一致している。
+    2. 第4シーン（連想ゲーム3）: `TC-050`（L164）・`TC-056`（L170）にて、タイトル「`連想ゲーム3 / Association Game 3`」と日本語3行・空行・英語3行（3行目「`・流れる曲は1970〜80年代レトロフューチャー風の宇宙冒険シンセサイザー音楽`」／「`• The music playing is 1970s–80s retro-futuristic space-adventure synthesizer music.`」）が `SW105`（L189〜196）と一字一句一致している。
+    3. 第3シーン新曲・第4シーン移動楽曲の音質・音量バランス・ループ・構成: 第2.1節（L31〜33）、表1（L50〜55, L60）、第3.2節（L69〜78, L85）、第3.3節（L100〜106）、`TC-013`（L127）、`TC-033`（L147）、`TC-035`（L149）、`TC-039`〜`TC-042`（L153〜156）、`TC-060`〜`TC-069`（L174〜183）、`TC-073`（L187）、`TC-078`（L192）、`TC-081`（L195）が、`SW105` の 3要素/4要素、44.1kHz以上・16bit・ステレオ・最大正規化振幅 `0.30〜0.95`、無音ギャップ `0.05秒未満`・接続点振幅差 `0.05 以下`、第2〜第4シーンおよびジュワッチ音声との実効音量差 `±3.0 dB 以内`・非クリッピング、遷移停止 `0.2秒以内`/開始 `0.5秒以内`、配布文書記載要件と矛盾なく整合している。
+  - **凍結 `TC` の無改変・無矛盾・第5〜6章リセット・図表規範**: 変更セット外の凍結 `TC`（`TC-001`〜`007`, `009`〜`012`, `014`〜`032`, `034`, `036`〜`038`, `043`〜`049`, `051`〜`053`, `055`, `057`〜`059`, `070`〜`072`, `074`〜`077`, `079`, `080`）に無断改変はなく、`SW105` v4.8 との直接矛盾もない。第5〜6章（L209〜232）はすべて `未実施`（表3 L222 `v4.8 計画時点（Phase 4 記入待ち）`、6.2節 L231 `**判定: 未実施**`）へリセットされている。表1〜表4（L40, L112, L219, L236）のタイトルはいずれも表直上に配置され、本文（L38, L110, L217, L234）から参照されている。
+- **C4 理解容易性（合格）**:
+  - 新規追加 `TC-081`（L195）は第3シーン新曲の 3要素（高周波帯域持続成分・低周波帯域の規則的な心臓の鼓動音パルス周期・ステレオ左右チャンネル差分最大絶対値 `> 0`）を定義し、異常系 4サンプル（無音、高周波欠落、低周波パルス欠落、モノラル同一信号）の不合格検出境界を明示している。`TC-067`〜`TC-069`（L181〜183）、`TC-073`（L187）、`TC-078`（L192）も数値・件数・境界条件で合否が一意に定まり、曖昧語や指示語による多義解釈はない。
+- **C5 可読性（合格）**:
+  - `style_check.py lint`（`Mid=0 / 要確認=0`）、`style_check.py verify`（`High=0 / 要確認=0`）、および `asdoq_lint.py`（`High=0 / Mid=0 / 要確認=0`）のすべてで指摘 0件である。第1〜3章（L11〜106）は意味単位の段落分割・常体統一・主体明確な文面（例: L31「第3シーンのオリジナル・宇宙高周波鼓動音楽曲、および第4シーンのオリジナル・宇宙冒険SF映画風シンセサイザー楽曲も、オフラインでシームレスループ再生する。」）で記述され、AI-Slop・二重ヲ格・110字超長文・英語風ダッシュ繋ぎは含まれない。
+
+### ステップ4：指摘一覧と総合判定
+- **新規指摘**: 0 件（High: 0 / Mid: 0 / Low: 0、残 `Open`: `0件`）。
+- **総合判定**: **REVIEW: APPROVED**（根拠: 残 Open High 0件・Open Mid 0件・Low 0件、`style_check.py lint`/`verify`・`asdoq_lint.py`・`dada_regression.py verify-docs` 全合格、`SW105` v4.8 と `SWP6` v4.8 第1〜4章および `TC-001`〜`TC-081` 全81件の整合・正常系/異常系/境界値網羅、設計詳細非先取りと `SW205（版数 4.8）` 参照整合、凍結 `TC` 非改変・無矛盾、ならびに第5〜6章の未実施リセットを確認済み）
+
+---
+
+## 今回のレビュー（Phase 4 総合テスト報告書・v4.8 開発Loop改訂、2026-12-08）
+
+- **レビュー種別**: Phase 4 完了後差分レビュー（Section B：総合テスト報告書 5〜6章、`Minor(軽微設計差分)`）
+- **レビュー担当**: `test-reviewer`（独立レビュー）
+- **対象文書**: `docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md`（版数 `4.8`、第5〜6章・表4改版履歴 L339、L1〜339）、`docs/process/impl_progress.md`（L1〜40）
+- **照合正本**: `docs/artifacts/SW105_ソフトウェア要求仕様書.md`（版数 `4.8` 承認済）、`docs/artifacts/SW205_ソフトウェアアーキテクチャ設計書.md`（版数 `4.8` 承認済）、`docs/artifacts/BUG101_バグ管理表.md`、`docs/process/last_phase_summary.md`、`docs/process/check_report.md`
+- **適用プロファイルと選択した品質特性**: `swp6` プロファイルに基づき、`C2_maintainability`（保守性）、`C3_consistency`（整合性）、`C4_understandability`（理解容易性）、`C5_readability`（可読性）の 4特性を選択した（`--decision1 auto` 実行時、ローカルルールベース `off (local_rule_fallback)` へ自動切替）。
+- **思考過程**:
+  - **①現在地**: `Minor(軽微設計差分)` 改訂（v4.8・承認ゲート型）Phase 4 完了後の `SWP6` 総合テスト報告書（第5〜6章、承認状態 `1〜4章承認済・5〜6章報告書承認待ち`）、`impl_progress.md`、および `BUG101_バグ管理表.md` を独立した `test-reviewer` として検証する。
+  - **②判断の根拠**: `dada_check.py report --summary`、`dada_verify.py --phase 4 --include-report`、`style_check.py verify` / `lint`、`asdoq_lint.py --profile swp6`、`dada_regression.py verify-tests` の全機械検証結果、第4章 表2 と第5.2節 表3 全 81件（自動 68件・手動 13件）の 1対1 照合、手動 13件の実観測証跡確認、ならびに `SWP6`・`impl_progress.md`・`BUG101`・`SW205`・実アセット計測値の完全一致に基づき判定した。
+  - **③次の一手**: 指摘 0件（High: 0 / Mid: 0 / Low: 0、残 Open: 0件）および合格根拠引用を `REV101_Test.md` へ記録し、`REVIEW: APPROVED` として親エージェントへ報告する。
+
+### ステップ1：機械チェック・構造クロスリファレンス要約
+- `python tools/dada_check.py report --summary`: 終了コード `0`（`DADA-CHECK: OK | High 0 / Mid 0 / 要確認 0 | 対象: SW105, SW205, SWP6`）。
+- `python tools/dada_verify.py --phase 4 --include-report --input docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md --profile swp6 --changed-ids REQ-001 REQ-005 REQ-006 --focus-changed --skip-regression --reuse-cache --decision1 auto --summary`: 終了コード `0`（`DADA-VERIFY: WARN | scope=phase=4,input=docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md | High=0 / Mid=13 / 要確認=5 | cache=HIT | decision1=off (local_rule_fallback)`）。`docs/process/check_report.md` にて `Mid 13` は従来型プログラムでは適用外の `agent_def_check` 由来（`SW205` 12件・`SWP6` `EV-001` 1件）のみ、`要確認 5` は既存 `SW205` の循環依存警告 5件のみであり、`SWP6` 由来の High/Mid/要確認は 0件であることを確認した。
+- `python tools/style_check.py verify --input docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md --summary`: 終了コード `0`（`STYLE-VERIFY: OK | file=docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md | High=0 / 要確認=0`）。
+- `python tools/style_check.py lint --input docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md --summary`: 終了コード `0`（`STYLE-LINT: OK | file=docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md | Mid=0 / 要確認=0`）。
+- `python tools/asdoq_lint.py --input docs/artifacts/SWP6_ソフトウェア総合テスト仕様書・報告書.md --profile swp6 --decision1 auto --summary`: 終了コード `0`（`ASDOQ-LINT: OK | profile=swp6 | High=0 / Mid=0 / 要確認=0 | DECISION1_MODE=off (local_rule_fallback) | recommended=C2_maintainability,C3_consistency,C4_understandability`）。
+- `python tools/dada_regression.py verify-tests --impact-tcs TC-008 TC-013 TC-033 TC-035 TC-039 TC-040 TC-041 TC-042 TC-050 TC-054 TC-056 TC-060 TC-061 TC-062 TC-063 TC-064 TC-065 TC-066 TC-067 TC-068 TC-069 TC-073 TC-078 TC-081 --summary`: 終了コード `0`（`DADA-REGRESSION: OK | mode=verify-tests | High=0 | 要確認=0`）。
+
+### ステップ2〜3：証跡・整合性・ASDoQ重点特性の評価（根拠引用）
+- **C2 保守性（合格）**:
+  - `SWP6` ヘッダ（L5〜L7）は `版数: 4.8`、`最終更新日: 2026-12-08`、`承認状態: 1〜4章承認済・5〜6章報告書承認待ち（2026-12-08、Minor・軽微設計差分）` であり、承認ゲート型として自己承認を行っていない。
+  - 第5.1節（L211〜L218）に実施日時（`2026-12-08`）、対象バージョン（`4.8.0`）、実行OS・ブラウザ（`Microsoft Windows NT 10.0.26300.0 (Windows 11) / Playwright 1.58.2 Chromium 158.0.8127.18`）、および各スイートの実行条件・集計が再現可能な形で明記されている。
+- **C3 整合性（合格）**:
+  - 第4章 表2（L115〜L195）と第5.2節 表3（L226〜L306）の全 81件（`TC-001`〜`TC-081`：自動 68件・手動 13件）が ID・実行区分ともに 1対1 で一致し、全件 `2026-12-08` 実施の `Pass` である（未実施・空欄・`Fail`・`Skipped`・`Carry-over` はいずれも 0件）。
+  - `SWP6` 第5.1節（L215〜L218）と `impl_progress.md`（L32〜L35）および `BUG101_バグ管理表.md`（L27）の数値・記述が完全一致している（単体テスト `17スイート・72項目 Pass`・`1.83s`、Python テスト `73件 Pass`・`10.58s`、システム自動テスト `11テスト Pass`・`9.6m`・自動 `68件 TC` 網羅・`TC-081` 追加・実ビューポート `686×683px` / 外寸 `700×720px`、手動テスト実観測 `13件すべて Pass`、画面観測 9件・音声/複合観測 4件）。
+  - 第6.1節（L310「新規バグの検出は 0件、未解決の Open バグは 0件である」）と第6.2節（L313〜L315 `**判定: Pass**`）、表4 `4.8` 行（L339）が、`BUG101_バグ管理表.md`（L9 `B001` `解決済`、L27 v4.8 確認記録）と完全一致している。また `cosmic-heartbeat.wav` の実測値（`TC-067` L292 `44100Hz/16bit/2ch`・ピーク `0.8500`・接続点差 `0.0043`、`TC-081` L306 `2000〜3600Hz` 持続率 `1.00`・`60 BPM` 心拍周期 `1.000s`・左右差最大 `6797`）も同梱実ファイル計測値と一致している。
+  - 表3（L223 `**表3：テスト実行結果詳細一覧**`）および表4（L320 `**表4：改版履歴**`）のタイトルはいずれも表直上に配置され、本文（L221, L318）から表番号で参照されている。
+- **C4 理解容易性（合格）**:
+  - 表3（L226〜L306）全 81件が `Pass` 判定とともに具体的な実測値・検証項目を記載している。手動 13件（`TC-005`, `007`, `012`, `024`, `025`, `028`, `033`, `040`, `044`, `045`, `050`, `054`, `064`）についても、スクリーンショット（`01_scene1.png`〜`12_ending_dots_after10s.png`）、`manual_report.json`（`piconEvents`, `juwacchiEvents`）、`manualSpyApp1`（`bgmPlays`）、および `read_file` 試聴・画像確認による客観的根拠が記録されている。
+- **C5 可読性（合格）**:
+  - `style_check.py lint`（`Mid=0 / 要確認=0`）、`style_check.py verify`（`High=0 / 要確認=0`）、および `asdoq_lint.py`（`High=0 / Mid=0 / 要確認=0`）のすべてで指摘 0件である。第5〜6章（L211〜L315）および表4 `4.8` 行（L339）は常体で簡潔に統一され、110字超長文・二重ヲ格・AI-Slop は含まれない。
+
+### ステップ4：指摘一覧と総合判定
+- **新規指摘**: 0 件（High: 0 / Mid: 0 / Low: 0、残 `Open`: `0件`）。
+- **総合判定**: **REVIEW: APPROVED**（根拠: 残 Open High 0件・Open Mid 0件・Low 0件、`dada_check.py report`・`dada_verify.py --phase 4 --include-report`・`style_check.py verify`/`lint`・`asdoq_lint.py`・`dada_regression.py verify-tests` 全終了コード `0`、`SWP6` 第4章全 81件と第5.2節 表3全 81件の 1対1 一致および手動 13件の客観的実観測証跡、`Carry-over` 0件、表3/表4タイトル位置と本文参照、ならびに `SWP6`・`impl_progress.md`・`BUG101_バグ管理表.md` の完全整合を確認済み）

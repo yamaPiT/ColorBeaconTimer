@@ -1,28 +1,34 @@
 /**
  * ファイル名： opening-bgm-player.js
- * バージョン番号： 4.5.0
- * 作成日： 2026-11-25
+ * バージョン番号： 4.8.0
+ * 作成日： 2026-12-08
  * プログラマ名： Phase 4 生成担当
- * ファイルの概要： オープニング第2・第3シーン BGM の読込・GainNode音量調整ループ再生・即時停止・requestId キャンセル制御を行う。
+ * ファイルの概要： オープニング第2・第3・第4シーン BGM の読込・GainNode音量調整ループ再生・即時停止・requestId キャンセル制御を行う。
  * 対応機能ID（トレーサビリティ）： UNIT-008, REQ-001, REQ-006
  */
 
 /** オープニング BGM トラックごとのパッケージ内相対パス定義 */
 export const OPENING_BGM_ASSETS = Object.freeze({
   scene2: "assets/audio/gymnopedie1.ogg",
-  scene3: "assets/audio/space-adventure-synth.wav",
+  scene3: "assets/audio/cosmic-heartbeat.wav",
+  scene4: "assets/audio/space-adventure-synth.wav",
 });
 
-/** オープニング BGM トラックごとの再生ゲイン（scene3 は実測 RMS -14.12 dBFS に対し第2シーン -29.01 dBFS と同等水準へ合わせる線形倍率） */
+/**
+ * オープニング BGM トラックごとの再生ゲイン
+ * 第2シーン（-29.01 dBFS, ゲイン 1.0）に対し、第3シーン（cosmic-heartbeat.wav 実測 -15.82 dBFS, ゲイン 0.22 → 実効 -28.97 dBFS）
+ * および第4シーン（space-adventure-synth.wav 実測 -14.12 dBFS, ゲイン 0.18 → 実効 -29.01 dBFS）を ±0.05 dB 以内で揃える線形倍率。
+ */
 export const OPENING_BGM_GAINS = Object.freeze({
   scene2: 1.0,
-  scene3: 0.18,
+  scene3: 0.22,
+  scene4: 0.18,
 });
 
 /**
  * 関数名： loadOpeningBgm
- * 戻り値： Promise<{ ok: true, trackKey: 'scene2' | 'scene3', buffer: ArrayBuffer, url: string } | { ok: false, error: 'BgmUnavailable' }>。
- * 引数： trackKey は 'scene2' | 'scene3'、readFile は拡張機能内の音声ファイルを読み込む注入関数。
+ * 戻り値： Promise<{ ok: true, trackKey: 'scene2' | 'scene3' | 'scene4', buffer: ArrayBuffer, url: string } | { ok: false, error: 'BgmUnavailable' }>。
+ * 引数： trackKey は 'scene2' | 'scene3' | 'scene4'、readFile は拡張機能内の音声ファイルを読み込む注入関数。
  * 関数の概要： パッケージ同梱の BGM ファイルのみを読み込み、失敗時は例外を送出せず BgmUnavailable を返す。
  * 対応機能ID（トレーサビリティ）： UNIT-008, REQ-001, REQ-006
  */
@@ -129,7 +135,7 @@ export function createOpeningBgmPlayer(getAudioCtx, loadBufferFn) {
   /**
    * 関数名： playLoop
    * 戻り値： Promise<{ ok: boolean, trackKey?: string, url?: string, gain?: number, cancelled?: boolean, error?: 'BgmUnavailable' }>。
-   * 引数： trackKey は 'scene2' | 'scene3'。
+   * 引数： trackKey は 'scene2' | 'scene3' | 'scene4'。
    * 関数の概要： 旧 BGM を即時停止したうえで対象トラックを読み込み、最新リクエストであれば先頭からループ再生する。
    * 対応機能ID（トレーサビリティ）： UNIT-008, REQ-001, REQ-006
    */

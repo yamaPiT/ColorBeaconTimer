@@ -1,7 +1,7 @@
 /**
  * ファイル名： renderer.js
- * バージョン番号： 4.5.0
- * 作成日： 2026-11-25
+ * バージョン番号： 4.8.0
+ * 作成日： 2026-12-08
  * プログラマ名： Phase 4 生成担当
  * ファイルの概要： ViewModel に基づき専用ウィンドウの DOM（日英常時併記・EXITボタン）、Canvas、BGM観測属性を含む観測属性を描画する。
  * 対応機能ID（トレーサビリティ）： UNIT-010, REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007
@@ -16,7 +16,7 @@ const VALID_STATES = new Set([
   "endingDots",
 ]);
 
-/** オープニング各シーンのタイトル・日英併記本文・画像設定（SW105 REQ-001 v4.5 準拠） */
+/** オープニング各シーンのタイトル・日英併記本文・画像設定（SW105 REQ-001 v4.8 準拠） */
 const OPENING_SCENES = {
   scene1: {
     title: "",
@@ -49,11 +49,11 @@ const OPENING_SCENES = {
     text: [
       "・ダダと言えば、ダダイズムの影響を受けて命名された宇宙怪獣（1967年1月22日放送のTV番組）",
       "・お約束通りにヒーローに倒されたが根強い人気があり、スイス大使館で2016年に開催されたダダイズム100周年パーティーに招待された。",
-      "・流れる曲は1970〜80年代レトロフューチャー風の宇宙冒険シンセサイザー音楽",
+      "・流れる曲は宇宙をイメージする高周波音に心臓の鼓動音が重なるオリジナル音楽",
       "",
       '• Speaking of "Dada," it also brings to mind the space monster named under the influence of Dadaism (a TV show broadcast on January 22, 1967).',
       "• Although defeated by the hero as expected, it remained deeply popular and was invited to the Dadaism 100th Anniversary Party held at the Swiss Embassy in 2016.",
-      "• The music playing is 1970s–80s retro-futuristic space-adventure synthesizer music.",
+      "• The music playing is an original piece layering a heartbeat-like pulse over a high-frequency cosmic tone.",
     ].join("\n"),
     textClass: "opening-text-list",
     imageSrc: "assets/images/three-face-dadaism.svg",
@@ -64,9 +64,11 @@ const OPENING_SCENES = {
     text: [
       "・ダダを倒したのは、胸にランプが光る、あのヒーロー。",
       "・そして、続くカラービームタイマーのプログラムは、DADA（Document-and-Agent-Driven Agile）プロセスで開発された",
+      "・流れる曲は1970〜80年代レトロフューチャー風の宇宙冒険シンセサイザー音楽",
       "",
       "• The one who defeated Dada was that hero with a glowing lamp on his chest.",
       "• And the ColorBeaconTimer program that follows was developed using the DADA (Document-and-Agent-Driven Agile) process.",
+      "• The music playing is 1970s–80s retro-futuristic space-adventure synthesizer music.",
     ].join("\n"),
     textClass: "opening-text-list",
     imageSrc: "",

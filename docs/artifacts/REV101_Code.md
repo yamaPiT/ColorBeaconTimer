@@ -358,3 +358,41 @@ REVIEW: **APPROVED**（根拠: 未解消の High 指摘 0 件、`dada_check.py a
       2. `tests/unit/domain.test.js` L3 のファイルヘッダ版数が `4.4.0` のままである。
 - **指摘件数**: 2 件（High: 0 / Mid: 0 / Low: 2。`BUG101` 未解決 Open バグ 0件）
 - **総合判定**: **REVIEW: APPROVED**（根拠: 未解決 High バグ 0件、新規 High 0 / Mid 0、`check_report.md` High 0件、`npm run test:unit` 71/71 直接 Pass、凍結範囲非改変、および `SW205` `UNIT-009` 公開IF・`SW105` `REQ-007`・`coding_guidelines.md` 準拠を確認済み）
+
+---
+
+## v4.8 Phase 4 コードレビュー記録（2026-12-08 / Minor 軽微設計差分）
+
+- **レビュー日**: 2026-12-08
+- **対象範囲（変更セット）**:
+  - 変更対象 5ユニット: `UNIT-001` (`extension/manifest.json`)、`UNIT-003` (`extension/src/domain/opening-timeline.js`)、`UNIT-008` (`extension/src/audio/opening-bgm-player.js`, `extension/src/audio/juwacchi-player.js`, 新規 `extension/assets/audio/cosmic-heartbeat.wav`)、`UNIT-010` (`extension/src/view/renderer.js`)、`UNIT-011` (`extension/src/app/controller.js`, `extension/src/app/main.js`)
+  - 配布文書 4箇所: `README.md`、`LICENSE`、`extension/assets/SOURCES.md`、`extension/store-listing.txt`
+  - テストコード: `tests/system/harness.js`、`tests/unit/*.test.js`、`tests/system/auto.spec.js`
+  - 凍結範囲監査対象: `UNIT-002` (`app-state.js`)、`UNIT-004` (`setting-time.js`)、`UNIT-005` (`remaining-time.js`)、`UNIT-006` (`blink-interval.js`)、`UNIT-007` (`picon-synth.js`)、`UNIT-009` (`ending-dots.js`)、`window-launcher.js`、`constants.js`、`app.html`、`app.css`、既存バイナリ（`gymnopedie1.ogg`, `space-adventure-synth.wav`, `juwacchi.wav`, `fountain-stieglitz.jpg` 等）
+- **参照基準**: `docs/artifacts/SW205_ソフトウェアアーキテクチャ設計書.md`（v4.8、承認済）、`docs/artifacts/SW105_ソフトウェア要求仕様書.md`（v4.8、承認済）、`docs/guidelines/coding_guidelines.md`、`docs/guidelines/revision_guide.md`、`docs/process/last_phase_summary.md`、`docs/process/impl_progress.md`
+- **思考過程**:
+  - **①現在地**: `Minor(軽微設計差分)` 改訂（v4.8）Phase 4 実装・新規楽曲生成・配布文書同期・テスト完了後の変更セット、凍結範囲不変性、テスト非改ざんを独立した `code-reviewer` として検証する。
+  - **②判断の根拠**: `docs/process/check_report.md`（High 0件、`REQ↔TC 7/7`、`REQ↔UNIT 7/7`、`UNIT↔コード 11/11`、`自動TC↔テストコード 68/68`、`BUG101`/`REV101_*` 未解決 0件）、単体テスト（`npm run test:unit` 72/72 Pass）および Python テスト（`python -m unittest discover -s tests -p "test_*.py"` 73/73 OK）の直接実行合格、変更対象 5ユニットと `SW205` v4.8 設計一致、`cosmic-heartbeat.wav` の `read_file` 実試聴・WAV メトリクス・SHA-256・3曲＋ジュワッチ実効音量差実測確認、凍結範囲（`UNIT-002`, `004`, `005`, `006`, `007`, `009` および既存バイナリ）の不変性確認、`TC-081`（正常＋異常4種）実装と `.skip`/`.only` 0件確認、ならびに配布文書 4箇所整合・禁止語非混入確認に基づき合格条件充足を確認した。
+  - **③次の一手**: 本レビュー記録（`High: 0 / Mid: 0 / Low: 0`、`REVIEW: APPROVED`）を確定し、親エージェントへ結果を報告する。
+- **検査観点と確認結果（第1周）**:
+  - **機械チェック・自動テスト再実行**:
+    - `docs/process/check_report.md`（2026-12-08 18:16:47 実行、`dada_verify.py` Phase 4）を再利用し、`High=0`、`REQ↔TC: 7/7`、`REQ↔UNIT: 7/7`、`UNIT↔コード: 11/11`、`自動TC↔テストコード: 68/68`、`BUG101`/`REV101_*` 未解決 0件を確認した。
+    - 直接再実行した `npm run test:unit` は 17ファイル・72テスト全 Pass（0 Fail / 0 Skipped、1.91s）、`python -m unittest discover -s tests -p "test_*.py"` は 73テスト全 OK（0 Fail / 0 Skipped、10.13s）であった。
+  - **設計照合（変更対象 5ユニット）**:
+    - `UNIT-001`（`extension/manifest.json` L4-5, L22）: `"version": "4.8.0"`、126文字の日英併記・DADA開発例 `description`（上限 132文字以内）、`permissions: ["storage"]` のみ（外部通信権限・`default_popup` なし）を確認した。
+    - `UNIT-003`（`extension/src/domain/opening-timeline.js` L13-119）: `STATIC_SCENE_FRAMES` の第3シーン `imageKind: "threeFace", bgmTrack: "scene3"`、第4シーン `imageKind: "none", bgmTrack: "scene4"`、および `stepOpeningScene`・`openingFrame` の公開 IF と範囲外・`scene5` 境界ガードが `SW205` v4.8 第3.2節と一致している。
+    - `UNIT-008`（`extension/src/audio/opening-bgm-player.js` L11-222、`extension/src/audio/juwacchi-player.js` L1-83、`extension/assets/audio/cosmic-heartbeat.wav`）:
+      - `opening-bgm-player.js` で `OPENING_BGM_ASSETS`（`scene2`: `gymnopedie1.ogg`、`scene3`: `cosmic-heartbeat.wav`、`scene4`: `space-adventure-synth.wav`）と `OPENING_BGM_GAINS = Object.freeze({ scene2: 1.0, scene3: 0.22, scene4: 0.18 })`、`AudioBufferSourceNode -> GainNode -> audioCtx.destination` 経路、`stopCurrentSource()` による `activeSource`/`activeGain` 両停止切断、`requestId` 世代キャンセル、`source.loop = true` / `start(0)`、異常時 `{ ok: false, error: "BgmUnavailable" }` が `SW205` v4.8 第3.2節と完全一致している。
+      - `juwacchi-player.js`（L1-83）は `JUWACCHI_GAIN = 0.17` を維持し、第2〜第4シーン BGM との音量整合コメントのみ更新されている。
+      - 新規 `extension/assets/audio/cosmic-heartbeat.wav` を `read_file` で直接試聴し、単調な高周波持続音／電子ドローン＋低音の規則的な心臓鼓動パルス（「ドクン、ドクン」）＋広がりのあるステレオ空間残響の 3要素からなり、人声・既存楽曲模倣・音割れがないことを確認した。実測値は `2,116,844` バイト、SHA-256 `25651aa1269e1ac6d84c2ef3d4febb67df1ae2c4ec552edb6e7663918cdaeda7`、`44100Hz / 16bit / 2ch PCM WAV`、`12.0000秒`（`529,200` フレーム）、`peak = 0.849976`（`0.30〜0.95`）、`rms = 0.161745`（`-15.82 dBFS`）、接続点正規化振幅差 `0.003845 / 0.004333`（`<= 0.05`）、`lr_max = 0.207428`（`> 0`）である。ゲイン `0.22` 適用時の実効音量は `-28.97 dBFS` であり、第2シーン（`-29.01 dBFS`, `1.0`）・第4シーン（`-29.01 dBFS`, `0.18`）・ジュワッチ（`-28.62 dBFS`, `0.17`）との全ペア実効音量差は `±0.4 dB` 以内（基準 `±3.0 dB` 以内・設計目標 `±1.0 dB` 以内、非クリッピング）である。
+    - `UNIT-010`（`extension/src/view/renderer.js` L47-76）: `scene3`（タイトル `連想ゲーム2 / Association Game 2`、日本語3行・空行・英語3行、3行目「`・流れる曲は宇宙をイメージする高周波音に心臓の鼓動音が重なるオリジナル音楽`」／「`• The music playing is an original piece layering a heartbeat-like pulse over a high-frequency cosmic tone.`」）および `scene4`（タイトル `連想ゲーム3 / Association Game 3`、日本語3行・空行・英語3行、3行目「`・流れる曲は1970〜80年代レトロフューチャー風の宇宙冒険シンセサイザー音楽`」／「`• The music playing is 1970s–80s retro-futuristic space-adventure synthesizer music.`」）が `SW105` v4.8 REQ-001 (3)(4) および `SW205` v4.8 `UNIT-010` と一字一句一致している。
+    - `UNIT-011`（`extension/src/app/controller.js` L183-240, L506-560、`extension/src/app/main.js` L87-198）: `controller.js` の `syncOpeningBgm` が `scene2`/`scene3`/`scene4` に対応し、`onOpeningNext` で `opening-scene4` を記録すること、`main.js` の `decodeBgmTrack` 事前デコード連鎖へ `scene4` が追加されていることを確認した。
+  - **凍結範囲不変性の監査**:
+    - 凍結ユニット `UNIT-002`（`app-state.js` 2.0.0）、`UNIT-004`（`setting-time.js` 2.2.0）、`UNIT-005`（`remaining-time.js` 2.0.0）、`UNIT-006`（`blink-interval.js` 2.0.0）、`UNIT-007`（`picon-synth.js` 2.0.0）、`UNIT-009`（`ending-dots.js` 2.1.0）、および `window-launcher.js`（2.0.0）、`constants.js`（4.3.1）、`app.html`、`app.css` のヘッダ・実装が凍結状態を保っていることを確認した。
+    - 既存バイナリのサイズ・SHA-256 が不変であることを実測確認した（`gymnopedie1.ogg`: `3,696,351` バイト・`419e37656856224227086df32d6d481a00a738961e08fca9f6147e472beea53e`、`space-adventure-synth.wav`: `2,822,444` バイト・`5e84a43d7becd93480bddf14919927da88daebadc69222ce6aecbfb644f4b93b`、`juwacchi.wav`: `33,644` バイト・`18f1686633183163ad8b48967de21f824581b36450d187a292b7243888b72545`、`fountain-stieglitz.jpg`: `2,293,812` バイト・`9359e96a3cbe5b1a9de199a4ebf60d3dc6ae632dbcf57f7e70f88ff36b188604`）。
+  - **規約・安全性・テスト非改ざん・配布文書 4箇所監査**:
+    - 変更ファイルおよびテスト全ファイル（`tests/unit/*.test.js`, `tests/system/harness.js`, `tests/system/auto.spec.js`）に `4.8.0`・`2026-12-08`・`UNIT-ID`/`REQ-ID`/`TC-ID` ヘッダと関数コメントが整備されており、`.skip(` / `.only(` / `xit(` / `xdescribe(` / `xtest(` は 0件、期待値弱化や Assert 欠如も 0件である。
+    - `TC-081`（`tests/unit/audio-window.test.js` L596-665、`tests/system/harness.js` L1858-2066、`tests/system/auto.spec.js` L829-840）では、Goertzel 法高周波持続性・低周波自己相関心拍周期・ステレオ左右差分による正常検証に加え、異常系 4種（`silentWav`・`noHighFreqWav`・`noHeartbeatWav`・`monoIdenticalWav`）の不適合検出を厳格に実装している。`tests/system/auto.spec.js`（L749-1050）でも 3曲全ペア実効 RMS 差・第3/第4シーン各2周以上実再生・高速連打・異常系3モードを厳格に検証している。
+    - 配布文書 4箇所（`README.md`: `## 開発状況` 不在・機能概要簡素化と `SW105` 誘導・Loop `→ v4.8`・クレジット/ライセンス維持、`LICENSE`: Third-Party Notices 第5項更新、`extension/assets/SOURCES.md`: 10ファイル全記載と SHA-256 一致、`extension/store-listing.txt`: 日英併記説明と `VOICEVOX:玄野武宏` 限定維持）の整合を確認した。禁止名称 8文字列・旧教育用途禁止 5語句・「公認」「公式」（非使用文脈除く）の混入は 0件である。
+- **指摘件数**: 0 件（High: 0 / Mid: 0 / Low: 0。`BUG101` 未解決 Open バグ 0件）
+- **総合判定**: **REVIEW: APPROVED**（根拠: 未解決 High バグ 0件、新規 High 0 / Mid 0 / Low 0、`check_report.md` High 0件、`npm run test:unit` 72/72・Python `unittest` 73/73 直接 Pass、変更対象 5ユニットの `SW205` v4.8 設計一致、`cosmic-heartbeat.wav` 実試聴・定量基準・3曲＋ジュワッチ音量バランス確認、凍結範囲不変性、テスト非改ざん・`TC-081` 実装、および配布文書 4箇所整合をすべて確認済み）

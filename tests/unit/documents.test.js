@@ -1,9 +1,9 @@
 /**
  * ファイル名： documents.test.js
- * バージョン番号： 4.5.0
- * 作成日： 2026-11-25
+ * バージョン番号： 4.8.0
+ * 作成日： 2026-12-08
  * プログラマ名： Phase 4 生成担当
- * ファイルの概要： SW205/README/LICENSE/SOURCES/store-listing に関する v4.5 文書・アセット整合性、DADA開発例位置づけと特徴2点、README簡素化、旧教育用途禁止5語句非混入、および検査境界テストを実行する。
+ * ファイルの概要： SW205/README/LICENSE/SOURCES/store-listing に関する v4.8 文書・アセット整合性、DADA開発例位置づけと特徴2点、README簡素化、旧教育用途禁止5語句非混入、および検査境界テストを実行する。
  * 対応機能ID（トレーサビリティ）： REQ-005, REQ-006, TC-035, TC-037, TC-038, TC-039, TC-041, TC-058, TC-065, TC-066, TC-075, TC-077
  */
 
@@ -82,7 +82,7 @@ test("TC-037 / TC-038 / TC-075 禁止名称リスト8文字列・公式/公認�
 
     // Assert
     assert.equal(names.length, 8);
-    assert.equal(manifest.version, "4.6.0");
+    assert.equal(manifest.version, "4.8.0");
     assert.equal(descVerdict.ok, true, `reasons=${descVerdict.reasons.join(",")}`);
     assert.equal(manifest.description.length, 126);
     assert.deepEqual(containsName(manifest.name, names), []);
@@ -132,6 +132,7 @@ test("TC-039 / TC-041 / TC-065 同梱アセット出典と README / LICENSE / SO
     assert.equal(audioFiles.includes("gymnopedie1.ogg"), true);
     assert.equal(audioFiles.includes("hero-hum.wav"), false);
     assert.equal(audioFiles.includes("kaiju-orchestra.wav"), false);
+    assert.equal(audioFiles.includes("cosmic-heartbeat.wav"), true);
     assert.equal(audioFiles.includes("space-adventure-synth.wav"), true);
     assert.equal(audioFiles.includes("juwacchi.wav"), true);
   });
@@ -146,6 +147,7 @@ test("TC-039 / TC-041 / TC-065 同梱アセット出典と README / LICENSE / SO
     const hashes = {
       fountain: sha256Of("extension/assets/images/fountain-stieglitz.jpg"),
       gymnopedie1: sha256Of("extension/assets/audio/gymnopedie1.ogg"),
+      cosmicHeartbeat: sha256Of("extension/assets/audio/cosmic-heartbeat.wav"),
       spaceAdventureSynth: sha256Of("extension/assets/audio/space-adventure-synth.wav"),
       juwacchi: sha256Of("extension/assets/audio/juwacchi.wav"),
     };
@@ -153,7 +155,10 @@ test("TC-039 / TC-041 / TC-065 同梱アセット出典と README / LICENSE / SO
     // Act
     const checkResult = checkAttributionDocs(readme, license, sources, hashes, store);
 
-    // Assert: SW205 v4.5 要件記載と配布文書整合
+    // Assert: SW205 v4.8 要件記載と配布文書整合
+    assert.ok(sw205.includes("cosmic-heartbeat.wav"));
+    assert.ok(sw205.includes("2000〜3600 Hz"));
+    assert.ok(sw205.includes("循環畳み込みステレオ空間残響"));
     assert.ok(sw205.includes("1970〜80年代レトロフューチャー寄りの宇宙冒険SF映画風シンセウェーブ／電子音楽による 100% オリジナル楽曲"));
     assert.ok(sw205.includes("人の声による録音および第三者による無断録音も使用しない"));
     assert.ok(sw205.includes("シンセサイザー・アルペジオベース"));
@@ -196,6 +201,7 @@ test("TC-058 / TC-066 禁止名称8文字列の大文字小文字非区別検出
     ];
     const safeSamples = [
       "オリジナルの白黒幾何学模様による三面シルエット風イラスト",
+      "オリジナル・宇宙高周波鼓動音楽曲",
       "オリジナル・宇宙冒険SF映画風シンセサイザー楽曲",
     ];
 
@@ -233,6 +239,7 @@ test("TC-058 / TC-066 禁止名称8文字列の大文字小文字非区別検出
     const hashes = {
       fountain: sha256Of("extension/assets/images/fountain-stieglitz.jpg"),
       gymnopedie1: sha256Of("extension/assets/audio/gymnopedie1.ogg"),
+      cosmicHeartbeat: sha256Of("extension/assets/audio/cosmic-heartbeat.wav"),
       spaceAdventureSynth: sha256Of("extension/assets/audio/space-adventure-synth.wav"),
       juwacchi: sha256Of("extension/assets/audio/juwacchi.wav"),
     };
@@ -240,6 +247,7 @@ test("TC-058 / TC-066 禁止名称8文字列の大文字小文字非区別検出
     const missingCreditReadme = realReadme.replace(/PD-1923/g, "UNSPECIFIED");
     const missingVoiceLicense = realLicense.replace(/VOICEVOX:玄野武宏/g, "");
     const missing1925Sources = realSources.replace(/1925/g, "2000");
+    const missingCosmicSources = realSources.replace(/cosmic-heartbeat\.wav/g, "removed-cosmic.wav");
     const missingSynthSources = realSources.replace(/space-adventure-synth\.wav/g, "removed-track.wav");
     const missingSynthPolicy = realReadme.replace(/複製・模倣|複製・引用・模倣/g, "省略");
     const missingBilingual = realSources.replace(/言語切替ボタンなし/g, "切替なし");
@@ -251,6 +259,7 @@ test("TC-058 / TC-066 禁止名称8文字列の大文字小文字非区別検出
     const badHashes = {
       ...hashes,
       gymnopedie1: "0".repeat(64),
+      cosmicHeartbeat: "c".repeat(64),
       spaceAdventureSynth: "f".repeat(64),
       juwacchi: "a".repeat(64),
     };
@@ -260,6 +269,7 @@ test("TC-058 / TC-066 禁止名称8文字列の大文字小文字非区別検出
     const r2 = checkAttributionDocs(realReadme, missingVoiceLicense, realSources, hashes, realStore);
     const r3 = checkAttributionDocs(realReadme, realLicense, missing1925Sources, hashes, realStore);
     const r4 = checkAttributionDocs(realReadme, realLicense, missingSynthSources, hashes, realStore);
+    const r4b = checkAttributionDocs(realReadme, realLicense, missingCosmicSources, hashes, realStore);
     const r5 = checkAttributionDocs(missingSynthPolicy, realLicense, realSources, hashes, realStore);
     const r6 = checkAttributionDocs(realReadme, realLicense, realSources, badHashes, realStore);
     const r7 = checkAttributionDocs(realReadme, realLicense, missingBilingual, hashes, realStore);
@@ -270,11 +280,13 @@ test("TC-058 / TC-066 禁止名称8文字列の大文字小文字非区別検出
     const r12 = checkAttributionDocs(realReadme, realLicense, realSources, hashes, missingStoreCredit);
 
     // Assert
-    for (const r of [r1, r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12]) {
+    for (const r of [r1, r2, r3, r4, r4b, r5, r6, r7, r8, r9, r10, r11, r12]) {
       assert.equal(r.ok, false);
     }
     assert.ok(r2.missing.some((m) => m.includes("VOICEVOX:玄野武宏")));
+    assert.ok(r4b.missing.some((m) => m.includes("cosmic-heartbeat.wav")));
     assert.ok(r6.missing.some((m) => m.includes("ジムノペディSHA-256")));
+    assert.ok(r6.missing.some((m) => m.includes("cosmic-heartbeatSHA-256")));
     assert.ok(r6.missing.some((m) => m.includes("space-adventure-synthSHA-256")));
     assert.ok(r6.missing.some((m) => m.includes("juwacchiSHA-256")));
     assert.ok(r7.missing.some((m) => m.includes("日英併記仕様")));

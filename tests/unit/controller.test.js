@@ -1,7 +1,7 @@
 /**
  * ファイル名： controller.test.js
- * バージョン番号： 4.5.0
- * 作成日： 2026-11-25
+ * バージョン番号： 4.8.0
+ * 作成日： 2026-12-08
  * プログラマ名： Phase 4 生成担当
  * ファイルの概要： UNIT-011（フレーム制御・BGM同期切替とgain記録・WINDOW_W=700・EXITボタン終了制御）の単体テストを実行する。
  * 対応機能ID（トレーサビリティ）： UNIT-011, REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-007, TC-076
@@ -74,10 +74,12 @@ function setupHarness({ juwacchiOk = true, bgmOk = true, bgmAsync = false, windo
         return {
           ok: true,
           trackKey,
-          gain: trackKey === "scene2" ? 1.0 : 0.18,
+          gain: trackKey === "scene2" ? 1.0 : trackKey === "scene3" ? 0.22 : 0.18,
           url: trackKey === "scene2"
             ? "assets/audio/gymnopedie1.ogg"
-            : "assets/audio/space-adventure-synth.wav",
+            : trackKey === "scene3"
+              ? "assets/audio/cosmic-heartbeat.wav"
+              : "assets/audio/space-adventure-synth.wav",
         };
       };
 
@@ -192,13 +194,13 @@ test("UNIT-011 createController", async (t) => {
     assert.equal(h.getLastVm().openingBgmTrack, "scene2");
     assert.equal(h.getActiveBgmCount(), 1);
 
-    // Act & Assert: 第3シーン（space-adventure-synth）<-> 第2シーン、第4シーン（無音）<-> 第3シーン
+    // Act & Assert: 第3シーン（cosmic-heartbeat）<-> 第2シーン、第4シーン（space-adventure-synth）<-> 第3シーン
     h.controller.onOpeningNext();
     await h.flushBgm();
     assert.equal(h.getLastVm().openingStep, "scene3");
     assert.equal(h.getLastVm().openingImageKind, "threeFace");
     assert.equal(h.getLastVm().openingBgmTrack, "scene3");
-    assert.equal(h.getLastVm().openingBgmUrl, "assets/audio/space-adventure-synth.wav");
+    assert.equal(h.getLastVm().openingBgmUrl, "assets/audio/cosmic-heartbeat.wav");
     assert.equal(h.getActiveBgmCount(), 1);
 
     h.advanceTo(30000);
@@ -216,8 +218,9 @@ test("UNIT-011 createController", async (t) => {
     await h.flushBgm();
     assert.equal(h.getLastVm().openingStep, "scene4");
     assert.equal(h.getLastVm().openingImageKind, "none");
-    assert.equal(h.getLastVm().openingBgmTrack, "none");
-    assert.equal(h.getActiveBgmCount(), 0);
+    assert.equal(h.getLastVm().openingBgmTrack, "scene4");
+    assert.equal(h.getLastVm().openingBgmUrl, "assets/audio/space-adventure-synth.wav");
+    assert.equal(h.getActiveBgmCount(), 1);
 
     h.advanceTo(40000);
     h.controller.onClickScreen();
@@ -234,9 +237,11 @@ test("UNIT-011 createController", async (t) => {
     const bgmLog = h.getLastVm().openingBgmLog;
     const play2Log = bgmLog.find((e) => e.action === "play" && e.trackKey === "scene2");
     const play3Log = bgmLog.find((e) => e.action === "play" && e.trackKey === "scene3");
+    const play4Log = bgmLog.find((e) => e.action === "play" && e.trackKey === "scene4");
     const stopLog = bgmLog.find((e) => e.action === "stop");
     assert.equal(play2Log.gain, 1.0);
-    assert.equal(play3Log.gain, 0.18);
+    assert.equal(play3Log.gain, 0.22);
+    assert.equal(play4Log.gain, 0.18);
     assert.equal(stopLog.gain, 0);
   });
 
@@ -245,14 +250,15 @@ test("UNIT-011 createController", async (t) => {
     const h = setupHarness({ bgmAsync: true });
     h.advanceTo(0);
 
-    // Act: 解決前に scene1 -> scene2 -> scene3 -> scene4 へ連打
+    // Act: 解決前に scene1 -> scene2 -> scene3 -> scene4 -> scene5 へ連打
     h.controller.onOpeningNext(); // scene2
     h.controller.onOpeningNext(); // scene3
     h.controller.onOpeningNext(); // scene4
+    h.controller.onOpeningNext(); // scene5
     await h.flushBgm();
 
     // Assert
-    assert.equal(h.getLastVm().openingStep, "scene4");
+    assert.equal(h.getLastVm().openingStep, "scene5");
     assert.equal(h.getLastVm().openingBgmTrack, "none");
     assert.equal(h.getActiveBgmTrack(), "none");
     assert.equal(h.getActiveBgmCount(), 0);

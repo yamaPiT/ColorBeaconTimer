@@ -1,7 +1,7 @@
 /**
  * ファイル名： domain.test.js
- * バージョン番号： 4.0.0
- * 作成日： 2026-11-19
+ * バージョン番号： 4.8.0
+ * 作成日： 2026-12-08
  * プログラマ名： Phase 4 生成担当
  * ファイルの概要： 純粋計算ユニット（UNIT-002〜006, UNIT-009）の単体テストを実行する。
  * 対応機能ID（トレーサビリティ）： UNIT-002, UNIT-003, UNIT-004, UNIT-005, UNIT-006, UNIT-009, TC-026, TC-027, TC-030, TC-080
@@ -126,7 +126,7 @@ test("UNIT-003 stepOpeningScene / openingFrame", async (t) => {
       sceneIndex: 4,
       scale: 1,
       imageKind: "none",
-      bgmTrack: "none",
+      bgmTrack: "scene4",
       showBack: true,
       showNext: true,
     });

@@ -1,7 +1,7 @@
 /**
  * ファイル名： controller.js
- * バージョン番号： 4.4.0
- * 作成日： 2026-11-22
+ * バージョン番号： 4.8.0
+ * 作成日： 2026-12-08
  * プログラマ名： Phase 4 生成担当
  * ファイルの概要： 1フレームごとの状態遷移、オープニング手動前後遷移・BGM同期制御（gain記録含む）・第5シーン拡大制御、長押し早送り、点滅周期、音声再生、EXIT終了制御、描画を統合制御する。
  * 対応機能ID（トレーサビリティ）： UNIT-011, REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-007
@@ -176,8 +176,8 @@ export function createController(clock, audioPort, view, random01, windowPort = 
   /**
    * 関数名： syncOpeningBgm
    * 戻り値： なし。
-   * 引数： bgmTrack は遷移先シーンの BGM 識別子（'none' | 'scene2' | 'scene3'）、now は操作時刻（ミリ秒）。
-   * 関数の概要： 旧シーンの BGM を即座に停止したうえで、対象トラックが scene2 / scene3 ならループ再生を開始する。
+   * 引数： bgmTrack は遷移先シーンの BGM 識別子（'none' | 'scene2' | 'scene3' | 'scene4'）、now は操作時刻（ミリ秒）。
+   * 関数の概要： 旧シーンの BGM を即座に停止したうえで、対象トラックが scene2 / scene3 / scene4 ならループ再生を開始する。
    * 対応機能ID（トレーサビリティ）： UNIT-011, REQ-001
    */
   function syncOpeningBgm(bgmTrack, now) {
@@ -213,7 +213,7 @@ export function createController(clock, audioPort, view, random01, windowPort = 
       });
     }
 
-    if (bgmTrack !== "scene2" && bgmTrack !== "scene3") {
+    if (bgmTrack !== "scene2" && bgmTrack !== "scene3" && bgmTrack !== "scene4") {
       return;
     }
 

@@ -1,10 +1,10 @@
 /**
  * ファイル名： harness.js
- * バージョン番号： 4.5.0
- * 作成日： 2026-11-25
+ * バージョン番号： 4.8.0
+ * 作成日： 2026-12-08
  * プログラマ名： Phase 4 生成担当
- * ファイルの概要： Playwright 同梱の Chromium で拡張機能を読み込み（viewport: null で実ポップアップ描画）、EXITボタン計測・音声品質解析・BGM音量バランス判定・v4.5第3シーンシンセBGM/単一男性話者ジュワッチプロソディ解析・実ビューポート境界判定・README/配布文書権利検査を行う。
- * 対応機能ID（トレーサビリティ）： SW205 第8.2節, ADR-002, ADR-006, ADR-015, ADR-016, TC-067, TC-068, TC-069, TC-070, TC-071, TC-072, TC-073, TC-074, TC-075, TC-076, TC-077
+ * ファイルの概要： Playwright 同梱の Chromium で拡張機能を読み込み（viewport: null で実ポップアップ描画）、EXITボタン計測・音声品質解析・BGM音量バランス判定（3曲全ペア）・v4.8第3シーン新曲3要素解析・単一男性話者ジュワッチプロソディ解析・実ビューポート境界判定・README/配布文書権利検査を行う。
+ * 対応機能ID（トレーサビリティ）： SW205 第8.2節, ADR-002, ADR-006, ADR-015, ADR-016, ADR-019, TC-067, TC-068, TC-069, TC-070, TC-071, TC-072, TC-073, TC-074, TC-075, TC-076, TC-077, TC-081
  */
 
 import fs from "node:fs";
@@ -163,7 +163,7 @@ export async function waitForNewApp(context, previous, timeoutMs) {
   while (Date.now() < deadline) {
     const found = appPages(context).find((page) => !previous.has(page));
     if (found) {
-      await found.waitForSelector("#app[data-state]");
+      await found.waitForSelector("#app[data-state][data-opening-step]");
       return found;
     }
     await new Promise((resolve) => setTimeout(resolve, 30));
@@ -563,7 +563,7 @@ export function checkExtensionFilenames(extDir, names) {
  * 関数名： checkRequiredAttributionSection
  * 戻り値： なし（missing 配列へ追記する）。
  * 引数： sectionText, prefix, missing, hashes。
- * 関数の概要： クレジットまたはライセンス節内に4分類および第2・第3シーン BGM 必要項目が揃っているかを検査する。
+ * 関数の概要： クレジットまたはライセンス節内に4分類および第2・第3・第4シーン BGM 必要項目が揃っているかを検査する。
  * 対応機能ID（トレーサビリティ）： TC-041, TC-065, TC-066, REQ-006
  */
 function checkRequiredAttributionSection(sectionText, prefix, missing, hashes) {
@@ -598,6 +598,21 @@ function checkRequiredAttributionSection(sectionText, prefix, missing, hashes) {
   if (!sectionText.includes("1925")) {
     missing.push(`${prefix}:1925年作曲者没`);
   }
+  if (!sectionText.includes("cosmic-heartbeat.wav")) {
+    missing.push(`${prefix}:cosmic-heartbeat.wav`);
+  }
+  if (
+    !sectionText.includes("オリジナル") ||
+    (!sectionText.includes("複製") && !sectionText.includes("模倣")) ||
+    !sectionText.includes("高周波") ||
+    (!sectionText.includes("鼓動") && !sectionText.includes("パルス")) ||
+    !sectionText.includes("残響")
+  ) {
+    missing.push(`${prefix}:第3シーンBGM3要素`);
+  }
+  if (!sectionText.includes("0.22") || (!sectionText.includes("音量") && !sectionText.includes("dB"))) {
+    missing.push(`${prefix}:第3シーンBGM音量調整`);
+  }
   if (!sectionText.includes("space-adventure-synth.wav")) {
     missing.push(`${prefix}:space-adventure-synth.wav`);
   }
@@ -606,7 +621,7 @@ function checkRequiredAttributionSection(sectionText, prefix, missing, hashes) {
     (!sectionText.includes("複製") && !sectionText.includes("模倣")) ||
     (!sectionText.includes("1970") && !sectionText.includes("レトロフューチャー"))
   ) {
-    missing.push(`${prefix}:第3シーンBGM制作方針`);
+    missing.push(`${prefix}:第4シーンBGM制作方針`);
   }
   if (
     !sectionText.includes("アルペジオベース") ||
@@ -614,7 +629,7 @@ function checkRequiredAttributionSection(sectionText, prefix, missing, hashes) {
     (!sectionText.includes("シンセパッド") && !sectionText.includes("コード")) ||
     !sectionText.includes("残響")
   ) {
-    missing.push(`${prefix}:第3シーンBGM4要素`);
+    missing.push(`${prefix}:第4シーンBGM4要素`);
   }
   if (
     (!sectionText.includes("44100") && !sectionText.includes("44.1kHz")) ||
@@ -624,13 +639,13 @@ function checkRequiredAttributionSection(sectionText, prefix, missing, hashes) {
     !sectionText.includes("0.95") ||
     !sectionText.includes("0.05")
   ) {
-    missing.push(`${prefix}:第3シーンBGM音質仕様`);
+    missing.push(`${prefix}:第3第4シーンBGM音質仕様`);
   }
   if (!sectionText.includes("MIT License")) {
     missing.push(`${prefix}:MIT License`);
   }
   if (!sectionText.includes("0.18") || (!sectionText.includes("音量") && !sectionText.includes("dB"))) {
-    missing.push(`${prefix}:第3シーンBGM音量調整`);
+    missing.push(`${prefix}:第4シーンBGM音量調整`);
   }
   if (!sectionText.includes("three-face-dadaism.svg")) {
     missing.push(`${prefix}:three-face-dadaism.svg`);
@@ -668,6 +683,9 @@ function checkRequiredAttributionSection(sectionText, prefix, missing, hashes) {
   }
   if (hashes.gymnopedie1 && !lower.includes(hashes.gymnopedie1.toLowerCase())) {
     missing.push(`${prefix}:ジムノペディSHA-256`);
+  }
+  if (hashes.cosmicHeartbeat && !lower.includes(hashes.cosmicHeartbeat.toLowerCase())) {
+    missing.push(`${prefix}:cosmic-heartbeatSHA-256`);
   }
   if (hashes.spaceAdventureSynth && !lower.includes(hashes.spaceAdventureSynth.toLowerCase())) {
     missing.push(`${prefix}:space-adventure-synthSHA-256`);
@@ -738,6 +756,7 @@ export function checkAttributionDocs(readmeText, licenseText, sourcesText = null
       "three-face-dadaism.svg",
       "blue-lamp.svg",
       "gymnopedie1.ogg",
+      "cosmic-heartbeat.wav",
       "space-adventure-synth.wav",
       "juwacchi.wav",
     ]) {
@@ -1162,9 +1181,9 @@ function goertzelPower(samples, start, len, freq, sampleRate) {
 
 /**
  * 関数名： evaluateJuwacchiLoudnessBalance
- * 戻り値： { ok: boolean, reasons: string[], dbfs2: number, dbfs3: number, dbfsJuwacchi: number, diffVsScene2Db: number, diffVsScene3Db: number, effectivePeakJuwacchi: number, clipped: boolean }。
- * 引数： scene2Rms, scene2Gain, scene3Rms, scene3Gain, juwacchiRms, juwacchiGain, scene2Peak, scene3Peak, juwacchiPeak。
- * 関数の概要： ジュワッチ音声の再生時実効音量（全区間 RMS 基準の dBFS）とオープニング第2・第3シーン BGM との差が ±3.0 dB 以内かつ再生時クリッピング非発生かを判定する。
+ * 戻り値： { ok: boolean, reasons: string[], dbfs2: number, dbfs3: number, dbfs4: number | null, dbfsJuwacchi: number, diffVsScene2Db: number, diffVsScene3Db: number, diffVsScene4Db: number | null, effectivePeakJuwacchi: number, clipped: boolean }。
+ * 引数： scene2Rms, scene2Gain, scene3Rms, scene3Gain, juwacchiRms, juwacchiGain, scene2Peak, scene3Peak, juwacchiPeak, scene4Rms, scene4Gain, scene4Peak。
+ * 関数の概要： ジュワッチ音声の再生時実効音量（全区間 RMS 基準の dBFS）とオープニング第2〜第4シーン BGM との差が ±3.0 dB 以内かつ再生時クリッピング非発生かを判定する。
  * 対応機能ID（トレーサビリティ）： SW205 第8.2節, TC-078, TC-079
  */
 export function evaluateJuwacchiLoudnessBalance(
@@ -1176,8 +1195,12 @@ export function evaluateJuwacchiLoudnessBalance(
   juwacchiGain,
   scene2Peak = 0.80,
   scene3Peak = 0.85,
-  juwacchiPeak = 0.95
+  juwacchiPeak = 0.95,
+  scene4Rms = null,
+  scene4Gain = null,
+  scene4Peak = 0.85
 ) {
+  const hasScene4 = scene4Rms !== null && scene4Gain !== null;
   const reasons = [];
   const validInputs =
     Number.isFinite(scene2Rms) && scene2Rms > 0 &&
@@ -1188,7 +1211,12 @@ export function evaluateJuwacchiLoudnessBalance(
     Number.isFinite(juwacchiGain) && juwacchiGain > 0 &&
     Number.isFinite(scene2Peak) && scene2Peak >= 0 &&
     Number.isFinite(scene3Peak) && scene3Peak >= 0 &&
-    Number.isFinite(juwacchiPeak) && juwacchiPeak >= 0;
+    Number.isFinite(juwacchiPeak) && juwacchiPeak >= 0 &&
+    (!hasScene4 || (
+      Number.isFinite(scene4Rms) && scene4Rms > 0 &&
+      Number.isFinite(scene4Gain) && scene4Gain > 0 &&
+      Number.isFinite(scene4Peak) && scene4Peak >= 0
+    ));
 
   if (!validInputs) {
     return {
@@ -1196,9 +1224,11 @@ export function evaluateJuwacchiLoudnessBalance(
       reasons: ["InvalidRmsOrGain"],
       dbfs2: Number.NEGATIVE_INFINITY,
       dbfs3: Number.NEGATIVE_INFINITY,
+      dbfs4: hasScene4 ? Number.NEGATIVE_INFINITY : null,
       dbfsJuwacchi: Number.NEGATIVE_INFINITY,
       diffVsScene2Db: Number.NaN,
       diffVsScene3Db: Number.NaN,
+      diffVsScene4Db: hasScene4 ? Number.NaN : null,
       effectivePeakJuwacchi: Number.NaN,
       clipped: true,
     };
@@ -1206,15 +1236,26 @@ export function evaluateJuwacchiLoudnessBalance(
 
   const dbfs2 = 20 * Math.log10(scene2Rms * scene2Gain);
   const dbfs3 = 20 * Math.log10(scene3Rms * scene3Gain);
+  const dbfs4 = hasScene4 ? 20 * Math.log10(scene4Rms * scene4Gain) : null;
   const dbfsJuwacchi = 20 * Math.log10(juwacchiRms * juwacchiGain);
   const diffVsScene2Db = dbfsJuwacchi - dbfs2;
   const diffVsScene3Db = dbfsJuwacchi - dbfs3;
+  const diffVsScene4Db = hasScene4 ? dbfsJuwacchi - dbfs4 : null;
   const effectivePeak2 = scene2Peak * scene2Gain;
   const effectivePeak3 = scene3Peak * scene3Gain;
+  const effectivePeak4 = hasScene4 ? scene4Peak * scene4Gain : 0;
   const effectivePeakJuwacchi = juwacchiPeak * juwacchiGain;
-  const clipped = effectivePeak2 >= 1.0 || effectivePeak3 >= 1.0 || effectivePeakJuwacchi >= 1.0;
+  const clipped =
+    effectivePeak2 >= 1.0 ||
+    effectivePeak3 >= 1.0 ||
+    effectivePeak4 >= 1.0 ||
+    effectivePeakJuwacchi >= 1.0;
 
-  if (!(Math.abs(diffVsScene2Db) <= 3.0 + 1e-6) || !(Math.abs(diffVsScene3Db) <= 3.0 + 1e-6)) {
+  if (
+    !(Math.abs(diffVsScene2Db) <= 3.0 + 1e-6) ||
+    !(Math.abs(diffVsScene3Db) <= 3.0 + 1e-6) ||
+    (hasScene4 && !(Math.abs(diffVsScene4Db) <= 3.0 + 1e-6))
+  ) {
     reasons.push("LoudnessDiffExceedsLimit");
   }
   if (clipped) {
@@ -1226,9 +1267,11 @@ export function evaluateJuwacchiLoudnessBalance(
     reasons,
     dbfs2,
     dbfs3,
+    dbfs4,
     dbfsJuwacchi,
     diffVsScene2Db,
     diffVsScene3Db,
+    diffVsScene4Db,
     effectivePeakJuwacchi,
     clipped,
   };
@@ -1236,19 +1279,92 @@ export function evaluateJuwacchiLoudnessBalance(
 
 /**
  * 関数名： evaluateBgmLoudnessBalance
- * 戻り値： { ok: boolean, reasons: string[], dbfs2: number, dbfs3: number, diffDb: number, absDiffDb: number, effectivePeak2: number, effectivePeak3: number, clipped: boolean }。
- * 引数： scene2Rms, scene2Gain, scene3Rms, scene3Gain, scene2Peak（任意）, scene3Peak（任意）。
- * 関数の概要： 第2・第3シーン BGM の再生時実効音量（全区間 RMS 基準の dBFS）差が ±3.0 dB 以内かつ再生時クリッピング非発生かを判定する。
+ * 戻り値： 2曲呼び出し時は { ok, reasons, dbfs2, dbfs3, diffDb, absDiffDb, effectivePeak2, effectivePeak3, clipped }、配列（3曲等）呼び出し時は全ペア { ok, reasons, dbfsByTrack, pairs, maxAbsDiffDb, clipped }。
+ * 引数： 配列 [{ key, rms, gain, peak }] または scene2Rms, scene2Gain, scene3Rms, scene3Gain, scene2Peak, scene3Peak。
+ * 関数の概要： 第2〜第4シーン BGM 全ペアの再生時実効音量（全区間 RMS 基準の dBFS）差が ±3.0 dB 以内かつ再生時クリッピング非発生かを判定する。
  * 対応機能ID（トレーサビリティ）： SW205 第8.2節, TC-073, TC-074
  */
 export function evaluateBgmLoudnessBalance(
-  scene2Rms,
+  scene2RmsOrTracks,
   scene2Gain,
   scene3Rms,
   scene3Gain,
   scene2Peak = 0.80,
   scene3Peak = 0.85
 ) {
+  if (Array.isArray(scene2RmsOrTracks)) {
+    const tracks = scene2RmsOrTracks;
+    const reasons = [];
+    if (tracks.length < 2) {
+      return {
+        ok: false,
+        reasons: ["InvalidRmsOrGain"],
+        dbfsByTrack: {},
+        pairs: [],
+        maxAbsDiffDb: Number.POSITIVE_INFINITY,
+        clipped: true,
+      };
+    }
+    const dbfsByTrack = {};
+    let clipped = false;
+    for (const tr of tracks) {
+      if (
+        !tr ||
+        !Number.isFinite(tr.rms) || tr.rms <= 0 ||
+        !Number.isFinite(tr.gain) || tr.gain <= 0 ||
+        !Number.isFinite(tr.peak ?? 0.85) || (tr.peak ?? 0.85) < 0
+      ) {
+        return {
+          ok: false,
+          reasons: ["InvalidRmsOrGain"],
+          dbfsByTrack,
+          pairs: [],
+          maxAbsDiffDb: Number.POSITIVE_INFINITY,
+          clipped: true,
+        };
+      }
+      const effPeak = (tr.peak ?? 0.85) * tr.gain;
+      if (effPeak >= 1.0) {
+        clipped = true;
+      }
+      dbfsByTrack[tr.key] = 20 * Math.log10(tr.rms * tr.gain);
+    }
+
+    const pairs = [];
+    let maxAbsDiffDb = 0;
+    let diffExceeded = false;
+    for (let i = 0; i < tracks.length; i += 1) {
+      for (let j = i + 1; j < tracks.length; j += 1) {
+        const a = tracks[i];
+        const b = tracks[j];
+        const diffDb = dbfsByTrack[b.key] - dbfsByTrack[a.key];
+        const absDiffDb = Math.abs(diffDb);
+        if (absDiffDb > maxAbsDiffDb) {
+          maxAbsDiffDb = absDiffDb;
+        }
+        if (!(absDiffDb <= 3.0 + 1e-6)) {
+          diffExceeded = true;
+        }
+        pairs.push({ a: a.key, b: b.key, diffDb, absDiffDb });
+      }
+    }
+    if (diffExceeded) {
+      reasons.push("LoudnessDiffExceedsLimit");
+    }
+    if (clipped) {
+      reasons.push("PlaybackClippingDetected");
+    }
+    return {
+      ok: reasons.length === 0,
+      reasons,
+      dbfsByTrack,
+      pairs,
+      maxAbsDiffDb,
+      clipped,
+    };
+  }
+
+  const scene2Rms = scene2RmsOrTracks;
   const reasons = [];
   const validInputs =
     Number.isFinite(scene2Rms) && scene2Rms > 0 &&
@@ -1727,6 +1843,223 @@ export function validateJuwacchiProsody(target) {
   }
   if (highBandExceeded) {
     reasons.push("SecondHalfHighBandTooLoud");
+  }
+
+  return { ok: reasons.length === 0, reasons, metrics };
+}
+
+/**
+ * 関数名： analyzeCosmicHeartbeat
+ * 戻り値： 第3シーン BGM（cosmic-heartbeat.wav）の 3要素（高周波持続成分・低周波心拍パルス周期・ステレオ空間差分）解析メトリクス。
+ * 引数： input は WAV の Buffer または Uint8Array。
+ * 関数の概要： Goertzel 法による高周波帯域（1800〜4500 Hz）連続窓持続性、低周波帯域（35〜140 Hz）エンベロープ自己相関による心拍パルス周期（0.60〜1.50秒）、およびステレオ左右差分を計測する。
+ * 対応機能ID（トレーサビリティ）： SW205 第8.2節, ADR-019, TC-081
+ */
+export function analyzeCosmicHeartbeat(input) {
+  const { ok, buf, fmt, dataOffset, dataBytes } = parseRiffWaveChunks(input);
+  const empty = {
+    validRiffWave: false,
+    isPcm: false,
+    channels: fmt ? fmt.channels : 0,
+    sampleRate: fmt ? fmt.sampleRate : 0,
+    bitsPerSample: fmt ? fmt.bitsPerSample : 0,
+    durationSec: 0,
+    maxNormAmp: 0,
+    maxLrDiff: 0,
+    hasStereoSpatialDiff: false,
+    highBandActiveWindowRatio: 0,
+    highBandMeanRms: 0,
+    lowBandEnvMax: 0,
+    lowBandModulation: 0,
+    heartbeatPeriodSec: 0,
+    heartbeatPeriodPeakCorr: 0,
+  };
+
+  if (!ok || fmt.audioFormat !== 1 || fmt.channels < 1 || (fmt.bitsPerSample !== 16 && fmt.bitsPerSample !== 8)) {
+    return {
+      ...empty,
+      validRiffWave: ok,
+      isPcm: Boolean(fmt && fmt.audioFormat === 1),
+    };
+  }
+
+  const bytesPerSample = fmt.bitsPerSample / 8;
+  const frameBytes = fmt.channels * bytesPerSample;
+  const frameCount = frameBytes > 0 ? Math.floor(dataBytes / frameBytes) : 0;
+  const sampleRate = fmt.sampleRate;
+  const durationSec = sampleRate > 0 ? frameCount / sampleRate : 0;
+  if (frameCount <= 0 || sampleRate <= 0) {
+    return {
+      ...empty,
+      validRiffWave: true,
+      isPcm: true,
+    };
+  }
+
+  const divisor = fmt.bitsPerSample === 16 ? 32768 : 128;
+  const mono = new Float64Array(frameCount);
+  let maxNormAmp = 0;
+  let maxLrDiff = 0;
+
+  for (let f = 0; f < frameCount; f += 1) {
+    const base = dataOffset + f * frameBytes;
+    let sum = 0;
+    let ch0 = 0;
+    let ch1 = 0;
+    for (let c = 0; c < fmt.channels; c += 1) {
+      const pos = base + c * bytesPerSample;
+      const raw = fmt.bitsPerSample === 16 ? buf.readInt16LE(pos) : buf.readUInt8(pos) - 128;
+      const norm = Math.abs(raw) / divisor;
+      if (norm > maxNormAmp) {
+        maxNormAmp = norm;
+      }
+      if (c === 0) ch0 = raw;
+      if (c === 1) ch1 = raw;
+      sum += raw / divisor;
+    }
+    if (fmt.channels >= 2) {
+      const diff = Math.abs(ch0 - ch1);
+      if (diff > maxLrDiff) {
+        maxLrDiff = diff;
+      }
+    }
+    mono[f] = sum / fmt.channels;
+  }
+
+  // 1) 高周波持続成分（1800〜4500 Hz）: 全体から等間隔に最大 60 窓（各 20ms）を抽出して Goertzel 解析する。
+  const hiWinLen = Math.min(frameCount, Math.max(64, Math.round(sampleRate * 0.020)));
+  const hiSampleCount = Math.min(60, Math.max(1, Math.floor(frameCount / hiWinLen)));
+  let hiActiveWindows = 0;
+  let hiRmsSum = 0;
+  for (let w = 0; w < hiSampleCount; w += 1) {
+    const startIdx = hiSampleCount === 1
+      ? 0
+      : Math.floor((w * (frameCount - hiWinLen)) / (hiSampleCount - 1));
+    const bandRms = goertzelBandRms(mono, startIdx, startIdx + hiWinLen, 1800, 4500, sampleRate);
+    hiRmsSum += bandRms;
+    if (bandRms >= 0.005) {
+      hiActiveWindows += 1;
+    }
+  }
+  const highBandActiveWindowRatio = hiSampleCount > 0 ? hiActiveWindows / hiSampleCount : 0;
+  const highBandMeanRms = hiSampleCount > 0 ? hiRmsSum / hiSampleCount : 0;
+
+  // 2) 低周波心拍パルス周期（35〜140 Hz）: 40ms 窓・20ms ステップで低域包絡線を生成し、0.60〜1.50 秒（40〜100 BPM）の自己相関を計測する。
+  const loWinLen = Math.min(frameCount, Math.max(128, Math.round(sampleRate * 0.040)));
+  const loHopLen = Math.max(64, Math.round(sampleRate * 0.020));
+  const loEnv = [];
+  let loWinEnergySum = 0;
+  for (let i = 0; i < loWinLen; i += 1) {
+    const w = 0.5 - 0.5 * Math.cos((2 * Math.PI * i) / (loWinLen - 1));
+    loWinEnergySum += w * w;
+  }
+  const loFreqs = [45, 65, 90, 115, 135].filter((f) => f < sampleRate / 2);
+  for (let pos = 0; pos + loWinLen <= frameCount; pos += loHopLen) {
+    let bandPower = 0;
+    for (const freq of loFreqs) {
+      const pNorm = goertzelPower(mono, pos, loWinLen, freq, sampleRate);
+      bandPower += (2 * pNorm * loWinLen) / (loWinEnergySum + 1e-12);
+    }
+    loEnv.push(Math.sqrt(Math.max(0, bandPower)));
+  }
+
+  let lowBandEnvMax = 0;
+  let lowBandEnvMin = Number.POSITIVE_INFINITY;
+  let envSum = 0;
+  for (const v of loEnv) {
+    if (v > lowBandEnvMax) lowBandEnvMax = v;
+    if (v < lowBandEnvMin) lowBandEnvMin = v;
+    envSum += v;
+  }
+  if (!Number.isFinite(lowBandEnvMin)) {
+    lowBandEnvMin = 0;
+  }
+  const lowBandModulation = lowBandEnvMax > 0 ? (lowBandEnvMax - lowBandEnvMin) / lowBandEnvMax : 0;
+
+  const envRate = sampleRate / loHopLen;
+  const minLag = Math.max(1, Math.round(0.60 * envRate));
+  const maxLag = Math.min(loEnv.length - 2, Math.round(1.50 * envRate));
+  const envMean = loEnv.length > 0 ? envSum / loEnv.length : 0;
+  const centered = loEnv.map((v) => v - envMean);
+
+  let heartbeatPeriodPeakCorr = 0;
+  let heartbeatPeriodSec = 0;
+  if (maxLag >= minLag && loEnv.length > minLag + 2) {
+    for (let lag = minLag; lag <= maxLag; lag += 1) {
+      let num = 0;
+      let e1 = 0;
+      let e2 = 0;
+      const limit = centered.length - lag;
+      for (let i = 0; i < limit; i += 1) {
+        const a = centered[i];
+        const b = centered[i + lag];
+        num += a * b;
+        e1 += a * a;
+        e2 += b * b;
+      }
+      const corr = num / Math.sqrt(e1 * e2 + 1e-12);
+      if (corr > heartbeatPeriodPeakCorr) {
+        heartbeatPeriodPeakCorr = corr;
+        heartbeatPeriodSec = lag / envRate;
+      }
+    }
+  }
+
+  return {
+    validRiffWave: true,
+    isPcm: true,
+    channels: fmt.channels,
+    sampleRate,
+    bitsPerSample: fmt.bitsPerSample,
+    durationSec,
+    maxNormAmp,
+    maxLrDiff,
+    hasStereoSpatialDiff: fmt.channels >= 2 && maxLrDiff > 0,
+    highBandActiveWindowRatio,
+    highBandMeanRms,
+    lowBandEnvMax,
+    lowBandModulation,
+    heartbeatPeriodSec,
+    heartbeatPeriodPeakCorr,
+  };
+}
+
+/**
+ * 関数名： validateCosmicHeartbeat
+ * 戻り値： { ok: boolean, reasons: string[], metrics: object }。
+ * 引数： target は WAV Buffer/Uint8Array または analyzeCosmicHeartbeat メトリクスオブジェクト。
+ * 関数の概要： 第3シーン BGM（cosmic-heartbeat.wav）の 3要素（高周波持続成分・規則的鼓動パルス・ステレオ空間差分）成立を検証する。
+ * 対応機能ID（トレーサビリティ）： SW205 第8.2節, ADR-019, TC-081
+ */
+export function validateCosmicHeartbeat(target) {
+  const isRaw = Buffer.isBuffer(target) || ArrayBuffer.isView(target);
+  const metrics = isRaw ? analyzeCosmicHeartbeat(target) : target;
+  const reasons = [];
+
+  if (!metrics || metrics.validRiffWave === false || metrics.isPcm === false) {
+    reasons.push("InvalidWavFormat");
+  }
+  if (!metrics || !(metrics.maxNormAmp > 0.05)) {
+    reasons.push("SilenceOrZeroSignal");
+  }
+  if (
+    !metrics ||
+    !(metrics.highBandActiveWindowRatio >= 0.90) ||
+    !(metrics.highBandMeanRms >= 0.005)
+  ) {
+    reasons.push("HighFreqDroneMissing");
+  }
+  if (
+    !metrics ||
+    !(metrics.lowBandEnvMax >= 0.02) ||
+    !(metrics.lowBandModulation >= 0.40) ||
+    !(metrics.heartbeatPeriodPeakCorr >= 0.45) ||
+    !(metrics.heartbeatPeriodSec >= 0.60 && metrics.heartbeatPeriodSec <= 1.50)
+  ) {
+    reasons.push("HeartbeatPulseMissingOrIrregular");
+  }
+  if (!metrics || !metrics.hasStereoSpatialDiff || !(metrics.maxLrDiff > 0)) {
+    reasons.push("StereoSpatialDiffMissing");
   }
 
   return { ok: reasons.length === 0, reasons, metrics };

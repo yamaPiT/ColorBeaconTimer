@@ -1,10 +1,10 @@
 /**
  * ファイル名： audio-window.test.js
- * バージョン番号： 4.5.0
- * 作成日： 2026-11-25
+ * バージョン番号： 4.8.0
+ * 作成日： 2026-12-08
  * プログラマ名： Phase 4 生成担当
- * ファイルの概要： UNIT-001（専用ウィンドウ起動・manifest 4.5.0）、UNIT-007（ピコン音）、UNIT-008（v4.5第3シーンシンセBGM/単一男性話者ジュワッチプロソディ・BGMゲイン制御・音量バランス・PCM WAV音質・ループ境界）の単体テストを実行する。
- * 対応機能ID（トレーサビリティ）： UNIT-001, UNIT-007, UNIT-008, REQ-001, REQ-005, REQ-006, TC-067, TC-068, TC-070, TC-071, TC-072, TC-074, TC-075, TC-077
+ * ファイルの概要： UNIT-001（専用ウィンドウ起動・manifest 4.8.0）、UNIT-007（ピコン音）、UNIT-008（v4.8第3シーン新曲3要素・第4シーンシンセBGM・単一男性話者ジュワッチプロソディ・BGMゲイン制御・音量バランス・PCM WAV音質・ループ境界）の単体テストを実行する。
+ * 対応機能ID（トレーサビリティ）： UNIT-001, UNIT-007, UNIT-008, REQ-001, REQ-005, REQ-006, TC-067, TC-068, TC-070, TC-071, TC-072, TC-074, TC-075, TC-077, TC-081
  */
 
 import assert from "node:assert/strict";
@@ -12,10 +12,12 @@ import fs from "node:fs";
 import path from "node:path";
 import test from "node:test";
 import {
+  analyzeCosmicHeartbeat,
   analyzeJuwacchiProsody,
   evaluateBgmLoudnessBalance,
   evaluateJuwacchiLoudnessBalance,
   parseWavMetrics,
+  validateCosmicHeartbeat,
   validateJuwacchiProsody,
   validateLoopBoundaryQuality,
   validatePcmWavQuality,
@@ -76,11 +78,11 @@ test("UNIT-001 openOrFocus", async (t) => {
     assert.equal("url" in calls[2][2], false);
   });
 
-  await t.test("manifest.json は version 4.6.0 と 132文字以内の日英併記・DADA開発例 description を持つ (UNIT-001, TC-075, TC-077)", () => {
+  await t.test("manifest.json は version 4.8.0 と 132文字以内の日英併記・DADA開発例 description を持つ (UNIT-001, TC-075, TC-077)", () => {
     // Arrange
     const manifest = JSON.parse(fs.readFileSync(path.resolve("extension/manifest.json"), "utf8"));
     // Act & Assert
-    assert.equal(manifest.version, "4.6.0");
+    assert.equal(manifest.version, "4.8.0");
     assert.equal(
       manifest.description,
       "ColorBeaconTimer（DADAプロセスを用いたプログラム開発例）: 残時間に応じ色・点滅・音が変わるタイマー / Timer changing color, blink & sound (DADA development example)."
@@ -252,11 +254,13 @@ test("UNIT-008 loadOpeningBgm / createOpeningBgmPlayer", async (t) => {
     // Arrange
     assert.deepEqual(OPENING_BGM_ASSETS, {
       scene2: "assets/audio/gymnopedie1.ogg",
-      scene3: "assets/audio/space-adventure-synth.wav",
+      scene3: "assets/audio/cosmic-heartbeat.wav",
+      scene4: "assets/audio/space-adventure-synth.wav",
     });
     assert.deepEqual(OPENING_BGM_GAINS, {
       scene2: 1.0,
-      scene3: 0.18,
+      scene3: 0.22,
+      scene4: 0.18,
     });
     assert.equal(Object.isFrozen(OPENING_BGM_GAINS), true);
     const dummyBuf = new ArrayBuffer(32);
@@ -267,6 +271,10 @@ test("UNIT-008 loadOpeningBgm / createOpeningBgmPlayer", async (t) => {
       return { buffer: dummyBuf, url: "chrome-extension://id/assets/audio/gymnopedie1.ogg" };
     });
     const ok3 = await loadOpeningBgm("scene3", async (p) => {
+      assert.equal(p, "assets/audio/cosmic-heartbeat.wav");
+      return { buffer: dummyBuf, url: "chrome-extension://id/assets/audio/cosmic-heartbeat.wav" };
+    });
+    const ok4 = await loadOpeningBgm("scene4", async (p) => {
       assert.equal(p, "assets/audio/space-adventure-synth.wav");
       return { buffer: dummyBuf, url: "chrome-extension://id/assets/audio/space-adventure-synth.wav" };
     });
@@ -281,6 +289,8 @@ test("UNIT-008 loadOpeningBgm / createOpeningBgmPlayer", async (t) => {
     assert.equal(ok2.trackKey, "scene2");
     assert.equal(ok3.ok, true);
     assert.equal(ok3.trackKey, "scene3");
+    assert.equal(ok4.ok, true);
+    assert.equal(ok4.trackKey, "scene4");
     assert.deepEqual(badTrack, { ok: false, error: "BgmUnavailable" });
     assert.deepEqual(emptyBuf, { ok: false, error: "BgmUnavailable" });
     assert.deepEqual(throwRead, { ok: false, error: "BgmUnavailable" });
@@ -330,7 +340,7 @@ test("UNIT-008 loadOpeningBgm / createOpeningBgmPlayer", async (t) => {
       })
     );
 
-    // Act: scene2 再生 -> scene3 切替 -> stop
+    // Act: scene2 再生 -> scene3 切替 -> scene4 切替 -> stop
     const r2 = await player.playLoop("scene2");
     assert.equal(r2.ok, true);
     assert.equal(r2.gain, 1.0);
@@ -344,7 +354,7 @@ test("UNIT-008 loadOpeningBgm / createOpeningBgmPlayer", async (t) => {
 
     const r3 = await player.playLoop("scene3");
     assert.equal(r3.ok, true);
-    assert.equal(r3.gain, 0.18);
+    assert.equal(r3.gain, 0.22);
     assert.equal(sources[0].stoppedAt, 0);
     assert.equal(sources[0].disconnected, true);
     assert.equal(gains[0].disconnected, true);
@@ -354,13 +364,27 @@ test("UNIT-008 loadOpeningBgm / createOpeningBgmPlayer", async (t) => {
     assert.equal(sources[1].startedAt, 0);
     assert.equal(sources[1].connectedTo, gains[1]);
     assert.equal(gains[1].connectedTo, ctx.destination);
-    assert.equal(gains[1].gain.value, 0.18);
+    assert.equal(gains[1].gain.value, 0.22);
 
-    player.stop();
-    // Assert
+    const r4 = await player.playLoop("scene4");
+    assert.equal(r4.ok, true);
+    assert.equal(r4.gain, 0.18);
     assert.equal(sources[1].stoppedAt, 0);
     assert.equal(sources[1].disconnected, true);
     assert.equal(gains[1].disconnected, true);
+    assert.equal(player.getActiveTrack(), "scene4");
+    assert.equal(player.getActiveCount(), 1);
+    assert.equal(sources[2].loop, true);
+    assert.equal(sources[2].startedAt, 0);
+    assert.equal(sources[2].connectedTo, gains[2]);
+    assert.equal(gains[2].connectedTo, ctx.destination);
+    assert.equal(gains[2].gain.value, 0.18);
+
+    player.stop();
+    // Assert
+    assert.equal(sources[2].stoppedAt, 0);
+    assert.equal(sources[2].disconnected, true);
+    assert.equal(gains[2].disconnected, true);
     assert.equal(player.getActiveTrack(), "none");
     assert.equal(player.getActiveCount(), 0);
   });
@@ -485,14 +509,35 @@ test("UNIT-008 loadOpeningBgm / createOpeningBgmPlayer", async (t) => {
     const rmsAtPlus31 = baseRms2 * Math.pow(10, 3.1 / 20);
     const rmsAtMinus31 = baseRms2 * Math.pow(10, -3.1 / 20);
 
-    // 実設計値検証: scene2 (-29.01 dBFS, gain 1.0) vs scene3 (-14.12 dBFS, gain 0.18)
+    // 実設計値検証: scene2 (-29.01 dBFS, gain 1.0) vs scene3 (-15.82 dBFS, gain 0.22) vs scene4 (-14.12 dBFS, gain 0.18)
     const rms2Real = Math.pow(10, -29.01 / 20);
-    const rms3Real = Math.pow(10, -14.12 / 20);
+    const rms3Real = Math.pow(10, -15.82 / 20);
+    const rms4Real = Math.pow(10, -14.12 / 20);
 
     // Act & Assert
-    const designVerdict = evaluateBgmLoudnessBalance(rms2Real, 1.0, rms3Real, 0.18, 0.88, 0.85);
+    const designVerdict = evaluateBgmLoudnessBalance([
+      { key: "scene2", rms: rms2Real, gain: 1.0, peak: 0.88 },
+      { key: "scene3", rms: rms3Real, gain: 0.22, peak: 0.85 },
+      { key: "scene4", rms: rms4Real, gain: 0.18, peak: 0.85 },
+    ]);
     assert.equal(designVerdict.ok, true);
-    assert.ok(designVerdict.absDiffDb <= 3.0, `absDiffDb=${designVerdict.absDiffDb}`);
+    assert.equal(designVerdict.pairs.length, 3);
+    assert.ok(designVerdict.maxAbsDiffDb <= 3.0, `maxAbsDiffDb=${designVerdict.maxAbsDiffDb}`);
+
+    const pass3Track = evaluateBgmLoudnessBalance([
+      { key: "scene2", rms: baseRms2, gain: 1.0, peak: 0.8 },
+      { key: "scene3", rms: rmsAtPlus3, gain: 1.0, peak: 0.8 },
+      { key: "scene4", rms: baseRms2, gain: 1.0, peak: 0.8 },
+    ]);
+    assert.equal(pass3Track.ok, true);
+
+    const fail3Track = evaluateBgmLoudnessBalance([
+      { key: "scene2", rms: baseRms2, gain: 1.0, peak: 0.8 },
+      { key: "scene3", rms: rmsAtPlus31, gain: 1.0, peak: 0.8 },
+      { key: "scene4", rms: baseRms2, gain: 1.0, peak: 0.8 },
+    ]);
+    assert.equal(fail3Track.ok, false);
+    assert.ok(fail3Track.reasons.includes("LoudnessDiffExceedsLimit"));
 
     const passPlus3 = evaluateBgmLoudnessBalance(baseRms2, 1.0, rmsAtPlus3, 1.0, 0.8, 0.8);
     const passMinus3 = evaluateBgmLoudnessBalance(baseRms2, 1.0, rmsAtMinus3, 1.0, 0.8, 0.8);
@@ -512,33 +557,111 @@ test("UNIT-008 loadOpeningBgm / createOpeningBgmPlayer", async (t) => {
     assert.ok(failClip.reasons.includes("PlaybackClippingDetected"));
   });
 
-  await t.test("TC-067 同梱 gymnopedie1.ogg (OggS) と space-adventure-synth.wav (44.1kHz以上 16bit ステレオ PCM WAV・振幅0.30〜0.95・接続点差0.05以下・無音ギャップ0.05秒未満) の形式と品質が正しい", () => {
+  await t.test("TC-067 同梱 gymnopedie1.ogg (OggS)、cosmic-heartbeat.wav、および space-adventure-synth.wav (44.1kHz以上 16bit ステレオ PCM WAV・振幅0.30〜0.95・接続点差0.05以下・無音ギャップ0.05秒未満) の形式と品質が正しい", () => {
     // Arrange
     const oggBuf = fs.readFileSync(path.resolve("extension/assets/audio/gymnopedie1.ogg"));
-    const wavBuf = fs.readFileSync(path.resolve("extension/assets/audio/space-adventure-synth.wav"));
+    const cosmicBuf = fs.readFileSync(path.resolve("extension/assets/audio/cosmic-heartbeat.wav"));
+    const synthBuf = fs.readFileSync(path.resolve("extension/assets/audio/space-adventure-synth.wav"));
 
     // Act
     const oggMagic = oggBuf.subarray(0, 4).toString("ascii");
-    const metrics = parseWavMetrics(wavBuf);
-    const quality = validatePcmWavQuality(metrics);
-    const loopQuality = validateLoopBoundaryQuality(metrics);
-
-    // Assert
     assert.equal(oggMagic, "OggS");
     assert.ok(oggBuf.length > 100000);
-    assert.equal(metrics.validRiffWave, true);
-    assert.equal(metrics.isPcm, true);
-    assert.equal(metrics.audioFormat, 1);
-    assert.ok(metrics.sampleRate >= 44100, `sampleRate=${metrics.sampleRate}`);
-    assert.equal(metrics.bitsPerSample, 16);
-    assert.equal(metrics.channels, 2);
-    assert.ok(metrics.durationSec >= 8 && metrics.durationSec <= 16, `durationSec=${metrics.durationSec}`);
-    assert.ok(metrics.maxLrDiff > 0, `maxLrDiff=${metrics.maxLrDiff}`);
-    assert.ok(metrics.maxNormAmp >= 0.30 && metrics.maxNormAmp <= 0.95, `maxNormAmp=${metrics.maxNormAmp}`);
-    assert.ok(metrics.joinNormDiff <= 0.05, `joinNormDiff=${metrics.joinNormDiff}`);
-    assert.ok(metrics.boundarySilenceSec < 0.05, `boundarySilenceSec=${metrics.boundarySilenceSec}`);
-    assert.equal(quality.ok, true, `reasons=${quality.reasons.join(",")}`);
-    assert.equal(loopQuality.ok, true, `reasons=${loopQuality.reasons.join(",")}`);
+
+    for (const [label, buf, expectedMinDur, expectedMaxDur] of [
+      ["cosmic-heartbeat.wav", cosmicBuf, 10, 14],
+      ["space-adventure-synth.wav", synthBuf, 8, 16],
+    ]) {
+      const metrics = parseWavMetrics(buf);
+      const quality = validatePcmWavQuality(metrics);
+      const loopQuality = validateLoopBoundaryQuality(metrics);
+
+      // Assert
+      assert.equal(metrics.validRiffWave, true, label);
+      assert.equal(metrics.isPcm, true, label);
+      assert.equal(metrics.audioFormat, 1, label);
+      assert.ok(metrics.sampleRate >= 44100, `${label} sampleRate=${metrics.sampleRate}`);
+      assert.equal(metrics.bitsPerSample, 16, label);
+      assert.equal(metrics.channels, 2, label);
+      assert.ok(metrics.durationSec >= expectedMinDur && metrics.durationSec <= expectedMaxDur, `${label} durationSec=${metrics.durationSec}`);
+      assert.ok(metrics.maxLrDiff > 0, `${label} maxLrDiff=${metrics.maxLrDiff}`);
+      assert.ok(metrics.maxNormAmp >= 0.30 && metrics.maxNormAmp <= 0.95, `${label} maxNormAmp=${metrics.maxNormAmp}`);
+      assert.ok(metrics.joinNormDiff <= 0.05, `${label} joinNormDiff=${metrics.joinNormDiff}`);
+      assert.ok(metrics.boundarySilenceSec < 0.05, `${label} boundarySilenceSec=${metrics.boundarySilenceSec}`);
+      assert.equal(quality.ok, true, `${label} reasons=${quality.reasons.join(",")}`);
+      assert.equal(loopQuality.ok, true, `${label} reasons=${loopQuality.reasons.join(",")}`);
+    }
+  });
+
+  await t.test("TC-081 同梱 cosmic-heartbeat.wav の 3要素音響構成（高周波持続成分・低周波心拍パルス周期・ステレオ空間差分）が成立し、異常系4サンプル（無音・高周波欠落・低周波欠落・モノラル同一信号）が不合格として検出される", () => {
+    // Arrange
+    const realWav = fs.readFileSync(path.resolve("extension/assets/audio/cosmic-heartbeat.wav"));
+    const buildStereoTestWav = (seconds, fn) => {
+      const sr = 44100;
+      const frames = Math.round(sr * seconds);
+      const buf = Buffer.alloc(44 + frames * 4);
+      buf.write("RIFF", 0, "ascii");
+      buf.writeUInt32LE(36 + frames * 4, 4);
+      buf.write("WAVE", 8, "ascii");
+      buf.write("fmt ", 12, "ascii");
+      buf.writeUInt32LE(16, 16);
+      buf.writeUInt16LE(1, 20);
+      buf.writeUInt16LE(2, 22);
+      buf.writeUInt32LE(sr, 24);
+      buf.writeUInt32LE(sr * 4, 28);
+      buf.writeUInt16LE(4, 32);
+      buf.writeUInt16LE(16, 34);
+      buf.write("data", 36, "ascii");
+      buf.writeUInt32LE(frames * 4, 40);
+      for (let i = 0; i < frames; i += 1) {
+        const [l, r] = fn(i / sr);
+        buf.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(l * 32767))), 44 + i * 4);
+        buf.writeInt16LE(Math.max(-32767, Math.min(32767, Math.round(r * 32767))), 44 + i * 4 + 2);
+      }
+      return buf;
+    };
+
+    const silentWav = buildStereoTestWav(3.0, () => [0, 0]);
+    const noHighFreqWav = buildStereoTestWav(3.0, (t) => {
+      const tb = t - Math.floor(t);
+      const pulse = tb < 0.22 ? 0.7 * Math.exp(-tb / 0.08) * Math.sin(2 * Math.PI * 55 * tb) : 0;
+      return [pulse, pulse * 0.85];
+    });
+    const noHeartbeatWav = buildStereoTestWav(3.0, (t) => {
+      const hi = 0.2 * Math.sin(2 * Math.PI * 2400 * t);
+      return [hi, 0.8 * hi];
+    });
+    const monoIdenticalWav = buildStereoTestWav(3.0, (t) => {
+      const tb = t - Math.floor(t);
+      const pulse = tb < 0.22 ? 0.7 * Math.exp(-tb / 0.08) * Math.sin(2 * Math.PI * 55 * tb) : 0;
+      const hi = 0.12 * Math.sin(2 * Math.PI * 2400 * t);
+      const sig = pulse + hi;
+      return [sig, sig];
+    });
+
+    // Act
+    const realMetrics = analyzeCosmicHeartbeat(realWav);
+    const realVerdict = validateCosmicHeartbeat(realMetrics);
+    const rSilent = validateCosmicHeartbeat(silentWav);
+    const rNoHigh = validateCosmicHeartbeat(noHighFreqWav);
+    const rNoHb = validateCosmicHeartbeat(noHeartbeatWav);
+    const rMono = validateCosmicHeartbeat(monoIdenticalWav);
+
+    // Assert
+    assert.equal(realVerdict.ok, true, `reasons=${realVerdict.reasons.join(",")}`);
+    assert.ok(realMetrics.highBandActiveWindowRatio >= 0.90, `hiRatio=${realMetrics.highBandActiveWindowRatio}`);
+    assert.ok(realMetrics.heartbeatPeriodSec >= 0.60 && realMetrics.heartbeatPeriodSec <= 1.50, `period=${realMetrics.heartbeatPeriodSec}`);
+    assert.ok(realMetrics.heartbeatPeriodPeakCorr >= 0.45, `corr=${realMetrics.heartbeatPeriodPeakCorr}`);
+    assert.equal(realMetrics.hasStereoSpatialDiff, true);
+
+    assert.equal(rSilent.ok, false);
+    assert.ok(rSilent.reasons.includes("SilenceOrZeroSignal"));
+    assert.equal(rNoHigh.ok, false);
+    assert.ok(rNoHigh.reasons.includes("HighFreqDroneMissing"));
+    assert.equal(rNoHb.ok, false);
+    assert.ok(rNoHb.reasons.includes("HeartbeatPulseMissingOrIrregular"));
+    assert.equal(rMono.ok, false);
+    assert.ok(rMono.reasons.includes("StereoSpatialDiffMissing"));
   });
 
   await t.test("TC-068 境界値・異常系：PCM WAV 音質および接続点振幅差の境界合格・境界不合格を正確に判定する", () => {
@@ -911,31 +1034,37 @@ test("UNIT-008 loadOpeningBgm / createOpeningBgmPlayer", async (t) => {
     assert.ok(rShort.reasons.includes("DurationOutOfRange"));
   });
 
-  await t.test("TC-078 同梱 juwacchi.wav と JUWACCHI_GAIN の再生時実効音量が第2・第3シーン BGM と ±3.0 dB 以内かつ非クリッピングである", () => {
+  await t.test("TC-078 同梱 juwacchi.wav と JUWACCHI_GAIN の再生時実効音量が第2〜第4シーン BGM と ±3.0 dB 以内かつ非クリッピングである", () => {
     // Arrange
     const wavBuf = fs.readFileSync(path.resolve("extension/assets/audio/juwacchi.wav"));
     const metrics = analyzeJuwacchiProsody(wavBuf);
-    // 第2シーン gymnopedie1.ogg 実測 RMS 0.03544 (-29.01 dBFS), 第3シーン space-adventure-synth.wav 実測 RMS 0.1969 (gain=0.18 -> -29.01 dBFS)
+    const cosmicMetrics = parseWavMetrics(fs.readFileSync(path.resolve("extension/assets/audio/cosmic-heartbeat.wav")));
+    const cosmicRms = Math.sqrt(0.5 * (cosmicMetrics.rmsL ** 2 + cosmicMetrics.rmsR ** 2));
+    // 第2シーン gymnopedie1.ogg 実測 RMS 0.03544 (-29.01 dBFS), 第3シーン cosmic-heartbeat.wav, 第4シーン space-adventure-synth.wav 実測 RMS 0.1969 (gain=0.18 -> -29.01 dBFS)
     const scene2Rms = 0.03544;
-    const scene3Rms = 0.1969;
+    const scene4Rms = 0.1969;
 
     // Act
     const verdict = evaluateJuwacchiLoudnessBalance(
       scene2Rms,
       OPENING_BGM_GAINS.scene2,
-      scene3Rms,
+      cosmicRms,
       OPENING_BGM_GAINS.scene3,
       metrics.overallRms,
       JUWACCHI_GAIN,
       0.80,
-      0.85,
-      metrics.overallPeak
+      cosmicMetrics.maxNormAmp,
+      metrics.overallPeak,
+      scene4Rms,
+      OPENING_BGM_GAINS.scene4,
+      0.85
     );
 
     // Assert
     assert.equal(verdict.ok, true, `reasons=${verdict.reasons.join(",")}`);
     assert.ok(Math.abs(verdict.diffVsScene2Db) <= 3.0, `diffVsScene2Db=${verdict.diffVsScene2Db}`);
     assert.ok(Math.abs(verdict.diffVsScene3Db) <= 3.0, `diffVsScene3Db=${verdict.diffVsScene3Db}`);
+    assert.ok(Math.abs(verdict.diffVsScene4Db) <= 3.0, `diffVsScene4Db=${verdict.diffVsScene4Db}`);
     assert.equal(verdict.clipped, false);
   });
 

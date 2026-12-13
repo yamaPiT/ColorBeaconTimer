@@ -1,7 +1,7 @@
 /**
  * ファイル名： main.js
- * バージョン番号： 4.4.0
- * 作成日： 2026-11-22
+ * バージョン番号： 4.8.0
+ * 作成日： 2026-12-08
  * プログラマ名： Phase 4 生成担当
  * ファイルの概要： 専用ウィンドウのエントリポイント。実環境の時刻・音声（BGM含む）・DOM・windowPort を注入し、第1シーン中に BGM を事前デコードして EXIT ボタン終了および pagehide 時に停止する。
  * 対応機能ID（トレーサビリティ）： UNIT-011, REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-007
@@ -86,7 +86,7 @@ async function readExtensionAsset(assetPath) {
 /**
  * 関数名： decodeBgmTrack
  * 戻り値： Promise<{ ok: true, audioBuffer: AudioBuffer, url: string } | { ok: false, error: 'BgmUnavailable' }>。
- * 引数： trackKey は 'scene2' | 'scene3'、ctx は AudioContext。
+ * 引数： trackKey は 'scene2' | 'scene3' | 'scene4'、ctx は AudioContext。
  * 関数の概要： BGM 音声の読込とデコードを進行中 Promise 単位で共有し、成功時のみページ内キャッシュへ保存する。
  * 対応機能ID（トレーサビリティ）： UNIT-011, REQ-001, REQ-006
  */
@@ -119,7 +119,7 @@ function decodeBgmTrack(trackKey, ctx) {
   return job;
 }
 
-/** オープニング第2・第3シーン用の BGM プレイヤー */
+/** オープニング第2〜第4シーン用の BGM プレイヤー */
 const openingBgmPlayer = createOpeningBgmPlayer(
   ensureAudioContext,
   (trackKey, ctx) => decodeBgmTrack(trackKey, ctx)
@@ -188,12 +188,13 @@ const view = {
   },
 };
 
-// 第1シーン表示中に第2シーン用 BGM を最優先で先行デコードし、完了後に第3シーン用 BGM を事前デコードする。
+// 第1シーン表示中に第2シーン用 BGM を最優先で先行デコードし、完了後に第3・第4シーン用 BGM を順に事前デコードする。
 const startupCtx = ensureAudioContext();
 if (startupCtx) {
   decodeBgmTrack("scene2", startupCtx)
     .catch(() => {})
-    .then(() => decodeBgmTrack("scene3", startupCtx).catch(() => {}));
+    .then(() => decodeBgmTrack("scene3", startupCtx).catch(() => {}))
+    .then(() => decodeBgmTrack("scene4", startupCtx).catch(() => {}));
 }
 
 /** 実環境用の専用ウィンドウ操作ポート */

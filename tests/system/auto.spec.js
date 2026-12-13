@@ -1,10 +1,10 @@
 /**
  * ファイル名： auto.spec.js
- * バージョン番号： 4.6.0
- * 作成日： 2026-11-25
+ * バージョン番号： 4.8.0
+ * 作成日： 2026-12-08
  * プログラマ名： Phase 4 生成担当
- * ファイルの概要： SWP6 v4.6 の自動区分総合テスト（Playwright Chromium 実ポップアップ基準）を実行する。
- * 対応機能ID（トレーサビリティ）： TC-001, TC-002, TC-003, TC-004, TC-006, TC-008, TC-009, TC-010, TC-011, TC-013, TC-014, TC-015, TC-016, TC-017, TC-018, TC-019, TC-020, TC-021, TC-022, TC-023, TC-026, TC-027, TC-029, TC-030, TC-031, TC-032, TC-034, TC-036, TC-037, TC-038, TC-042, TC-043, TC-046, TC-047, TC-048, TC-049, TC-051, TC-052, TC-053, TC-055, TC-056, TC-057, TC-059, TC-060, TC-061, TC-062, TC-063, TC-067, TC-069, TC-071, TC-072, TC-073, TC-074, TC-075, TC-076, TC-077, TC-078, TC-079, TC-080, TC-080
+ * ファイルの概要： SWP6 v4.8 の自動区分総合テスト（Playwright Chromium 実ポップアップ基準）を実行する。
+ * 対応機能ID（トレーサビリティ）： TC-001, TC-002, TC-003, TC-004, TC-006, TC-008, TC-009, TC-010, TC-011, TC-013, TC-014, TC-015, TC-016, TC-017, TC-018, TC-019, TC-020, TC-021, TC-022, TC-023, TC-026, TC-027, TC-029, TC-030, TC-031, TC-032, TC-034, TC-036, TC-037, TC-038, TC-042, TC-043, TC-046, TC-047, TC-048, TC-049, TC-051, TC-052, TC-053, TC-055, TC-056, TC-057, TC-059, TC-060, TC-061, TC-062, TC-063, TC-067, TC-069, TC-071, TC-072, TC-073, TC-074, TC-075, TC-076, TC-077, TC-078, TC-079, TC-080, TC-081
  */
 
 import crypto from "node:crypto";
@@ -32,6 +32,7 @@ import {
   setSettingMs,
   skipOpeningToSetting,
   triggerAction,
+  validateCosmicHeartbeat,
   validateJuwacchiProsody,
   validateLoopBoundaryQuality,
   validateManifestDescription,
@@ -561,7 +562,7 @@ test("オープニング 5シーン手動前後遷移・v4.3日英常時併記�
     await app.click("#btn-opening-next");
     await waitForBgmTrack(app, "scene3", 2000);
 
-    // TC-008 & TC-055 & TC-075: 第3シーン（三面SVG・連想ゲーム2 / Association Game 2・改訂日英6行＋空行・非重複）
+    // TC-008 & TC-055 & TC-075: 第3シーン（三面SVG・連想ゲーム2 / Association Game 2・v4.8日英6行＋空行・非重複）
     const s3 = await readApp(app);
     expect(s3.openingStep).toBe("scene3");
     expect(s3.openingScene).toBe(3);
@@ -575,11 +576,11 @@ test("オープニング 5シーン手動前後遷移・v4.3日英常時併記�
     expect(s3.openingTextContent).toBe([
       "・ダダと言えば、ダダイズムの影響を受けて命名された宇宙怪獣（1967年1月22日放送のTV番組）",
       "・お約束通りにヒーローに倒されたが根強い人気があり、スイス大使館で2016年に開催されたダダイズム100周年パーティーに招待された。",
-      "・流れる曲は1970〜80年代レトロフューチャー風の宇宙冒険シンセサイザー音楽",
+      "・流れる曲は宇宙をイメージする高周波音に心臓の鼓動音が重なるオリジナル音楽",
       "",
       '• Speaking of "Dada," it also brings to mind the space monster named under the influence of Dadaism (a TV show broadcast on January 22, 1967).',
       "• Although defeated by the hero as expected, it remained deeply popular and was invited to the Dadaism 100th Anniversary Party held at the Swiss Embassy in 2016.",
-      "• The music playing is 1970s–80s retro-futuristic space-adventure synthesizer music.",
+      "• The music playing is an original piece layering a heartbeat-like pulse over a high-frequency cosmic tone.",
     ].join("\n"));
     expect(s3.openingProgressExists).toBe(false);
     expect(s3.backHidden).toBe(false);
@@ -620,8 +621,9 @@ test("オープニング 5シーン手動前後遷移・v4.3日英常時併記�
     await app.click("#btn-opening-next");
     expect((await readApp(app)).openingStep).toBe("scene3");
     await app.click("#btn-opening-next");
+    await waitForBgmTrack(app, "scene4", 2000);
 
-    // TC-056 & TC-057 & TC-075: 第4シーン（連想ゲーム3 / Association Game 3・日英4行＋空行・非重複）
+    // TC-056 & TC-057 & TC-075: 第4シーン（連想ゲーム3 / Association Game 3・日英6行＋空行・非重複）
     const s4 = await readApp(app);
     expect(s4.openingStep).toBe("scene4");
     expect(s4.openingScene).toBe(4);
@@ -632,11 +634,13 @@ test("オープニング 5シーン手動前後遷移・v4.3日英常時併記�
     expect(s4.openingTextContent).toBe([
       "・ダダを倒したのは、胸にランプが光る、あのヒーロー。",
       "・そして、続くカラービームタイマーのプログラムは、DADA（Document-and-Agent-Driven Agile）プロセスで開発された",
+      "・流れる曲は1970〜80年代レトロフューチャー風の宇宙冒険シンセサイザー音楽",
       "",
       "• The one who defeated Dada was that hero with a glowing lamp on his chest.",
       "• And the ColorBeaconTimer program that follows was developed using the DADA (Document-and-Agent-Driven Agile) process.",
+      "• The music playing is 1970s–80s retro-futuristic space-adventure synthesizer music.",
     ].join("\n"));
-    expect(s4.openingBgmTrack).toBe("none");
+    expect(s4.openingBgmTrack).toBe("scene4");
     expect(s4.openingProgressExists).toBe(false);
     expect(s4.backHidden).toBe(false);
     expect(s4.backText).toBe("Back");
@@ -726,7 +730,7 @@ test("オープニング 5シーン手動前後遷移・v4.3日英常時併記�
     expect(allDisplayed.includes("公式")).toBe(false);
     const manifestObj = JSON.parse(fs.readFileSync(path.resolve("extension/manifest.json"), "utf8"));
     const storeText = fs.readFileSync(path.resolve("extension/store-listing.txt"), "utf8");
-    expect(manifestObj.version).toBe("4.6.0");
+    expect(manifestObj.version).toBe("4.8.0");
     expect(manifestObj.description.length).toBe(126);
     expect(manifestObj.description).toContain("DADAプロセスを用いたプログラム開発例");
     expect(validateManifestDescription(manifestObj.description, names).ok).toBe(true);
@@ -742,7 +746,7 @@ test("オープニング 5シーン手動前後遷移・v4.3日英常時併記�
   }
 });
 
-test("オープニング BGM 再生開始・切替・停止遅延・音量バランス・2周以上シームレスループ・WAV品質・連打重複防止・オフライン SHA-256 照合 (TC-042, TC-059〜062, TC-067, TC-069, TC-073)", async () => {
+test("オープニング BGM 再生開始・切替・停止遅延・音量バランス・2周以上シームレスループ・WAV品質・3要素構成・連打重複防止・オフライン SHA-256 照合 (TC-042, TC-059〜062, TC-067, TC-069, TC-073, TC-081)", async () => {
   // Arrange
   const session = await launchExtension(EXT_PATH, {
     initScript: audioSpyInitScript,
@@ -751,6 +755,11 @@ test("オープニング BGM 再生開始・切替・停止遅延・音量バラ
   const expectedGymSha = crypto
     .createHash("sha256")
     .update(fs.readFileSync(path.resolve("extension/assets/audio/gymnopedie1.ogg")))
+    .digest("hex");
+  const cosmicDiskBytes = fs.readFileSync(path.resolve("extension/assets/audio/cosmic-heartbeat.wav"));
+  const expectedCosmicSha = crypto
+    .createHash("sha256")
+    .update(cosmicDiskBytes)
     .digest("hex");
   const synthDiskBytes = fs.readFileSync(path.resolve("extension/assets/audio/space-adventure-synth.wav"));
   const expectedSynthSha = crypto
@@ -764,7 +773,7 @@ test("オープニング BGM 再生開始・切替・停止遅延・音量バラ
     const app = await waitForApp(context, prev);
 
     // TC-059: 第1シーン表示中（事前デコード完了後）に NEXT -> 第2シーン『ジムノペディ第1番』0.5秒以内開始・ループ設定・Back 0.2秒以内停止
-    await app.waitForTimeout(2800);
+    await app.waitForTimeout(3200);
     const t12 = await app.evaluate(() => performance.now());
     await app.click("#btn-opening-next");
     const s2Obs = await waitForBgmTrack(app, "scene2", 2000);
@@ -798,80 +807,95 @@ test("オープニング BGM 再生開始・切替・停止遅延・音量バラ
     expect(s1Back.marks["opening-bgm-stopped"] - tBack1).toBeLessThanOrEqual(200);
     expect(await app.evaluate(() => window.__bgmSpy.liveCount)).toBe(0);
 
-    // TC-060: 第1→第2→第3→第4→第3(Back)→第2(Back)→第3→第4→第5→設定スキップ
+    // TC-060: 第1→第2→第3（cosmic-heartbeat.wav）→第4（space-adventure-synth.wav）→第3(Back)→第2(Back)→第3→第4→第5→設定スキップ
     await app.click("#btn-opening-next");
     await waitForBgmTrack(app, "scene2", 2000);
 
     const t23 = await app.evaluate(() => performance.now());
     await app.click("#btn-opening-next");
     const s3Obs = await waitForBgmTrack(app, "scene3", 2000);
-    expect(s3Obs.openingBgmUrl).toContain("assets/audio/space-adventure-synth.wav");
+    expect(s3Obs.openingBgmUrl).toContain("assets/audio/cosmic-heartbeat.wav");
     expect(s3Obs.marks["opening-bgm-stopped"] - t23).toBeLessThanOrEqual(200);
     expect(s3Obs.marks["opening-bgm-started"] - t23).toBeLessThanOrEqual(500);
     expect(await app.evaluate(() => window.__bgmSpy.liveCount)).toBe(1);
     expect(await app.evaluate(() => window.__bgmSpy.maxLiveCount)).toBe(1);
 
-    // TC-073: 第2・第3シーンのブラウザ実再生 GainNode ゲイン適用・実効 RMS 差 ±3.0 dB 以内・非クリッピングを検証
     const spy3 = await app.evaluate(() => window.__bgmSpy);
     const src3Entry = spy3.sources.at(-1);
     expect(src3Entry.connectedViaGain).toBe(true);
-    expect(src3Entry.appliedGain).toBeCloseTo(0.18, 5);
-    expect(s3Obs.openingBgmLog.at(-1).gain).toBeCloseTo(0.18, 5);
-    const src2Stats = await app.evaluate(
-      (idx) => window.__bgmSpy.getSourceStats(idx),
-      src2Entry.index
-    );
-    const src3Stats = await app.evaluate(
-      (idx) => window.__bgmSpy.getSourceStats(idx),
-      src3Entry.index
-    );
-    const loudnessVerdict = evaluateBgmLoudnessBalance(
-      src2Stats.rms,
-      src2Entry.appliedGain,
-      src3Stats.rms,
-      src3Entry.appliedGain,
-      src2Stats.peak,
-      src3Stats.peak
-    );
-    expect(loudnessVerdict.ok).toBe(true);
-    expect(loudnessVerdict.absDiffDb).toBeLessThanOrEqual(3.0);
-    expect(loudnessVerdict.clipped).toBe(false);
+    expect(src3Entry.appliedGain).toBeCloseTo(0.22, 5);
+    expect(s3Obs.openingBgmLog.at(-1).gain).toBeCloseTo(0.22, 5);
 
-    // TC-062 & TC-067 (第3シーン): space-adventure-synth.wav SHA-256 一致・PCM WAV 品質検証・外部通信 0件
+    // TC-062 & TC-067 & TC-081 (第3シーン): cosmic-heartbeat.wav SHA-256 一致・PCM WAV 品質検証・3要素構成検証
     const bytes3 = await app.evaluate(async (url) => {
       const r = await fetch(url);
       return Array.from(new Uint8Array(await r.arrayBuffer()));
     }, s3Obs.openingBgmUrl);
     const bytes3Buf = Buffer.from(bytes3);
     const actualSha3 = crypto.createHash("sha256").update(bytes3Buf).digest("hex");
-    expect(actualSha3).toBe(expectedSynthSha);
-    const wavMetrics = parseWavMetrics(bytes3Buf);
-    const wavQuality = validatePcmWavQuality(wavMetrics);
-    const loopQuality = validateLoopBoundaryQuality(wavMetrics);
-    expect(wavQuality.ok).toBe(true);
-    expect(loopQuality.ok).toBe(true);
-    expect(wavMetrics.sampleRate).toBeGreaterThanOrEqual(44100);
-    expect(wavMetrics.bitsPerSample).toBe(16);
-    expect(wavMetrics.channels).toBe(2);
-    expect(wavMetrics.maxLrDiff).toBeGreaterThan(0);
-    expect(wavMetrics.maxNormAmp).toBeGreaterThanOrEqual(0.30);
-    expect(wavMetrics.maxNormAmp).toBeLessThanOrEqual(0.95);
-    expect(wavMetrics.joinNormDiff).toBeLessThanOrEqual(0.05);
-    expect(wavMetrics.boundarySilenceSec).toBeLessThan(0.05);
+    expect(actualSha3).toBe(expectedCosmicSha);
+    const wavMetrics3 = parseWavMetrics(bytes3Buf);
+    expect(validatePcmWavQuality(wavMetrics3).ok).toBe(true);
+    expect(validateLoopBoundaryQuality(wavMetrics3).ok).toBe(true);
+    expect(validateCosmicHeartbeat(bytes3Buf).ok).toBe(true);
 
-    // 第3→第4（0.2秒以内停止・無音）
+    // 第3→第4（0.2秒以内停止・0.5秒以内 space-adventure-synth.wav 開始）
     const t34 = await app.evaluate(() => performance.now());
     await app.click("#btn-opening-next");
-    const s4Obs = await waitForBgmTrack(app, "none", 1000);
+    const s4Obs = await waitForBgmTrack(app, "scene4", 2000);
     expect(s4Obs.openingStep).toBe("scene4");
+    expect(s4Obs.openingBgmUrl).toContain("assets/audio/space-adventure-synth.wav");
     expect(s4Obs.marks["opening-bgm-stopped"] - t34).toBeLessThanOrEqual(200);
-    expect(await app.evaluate(() => window.__bgmSpy.liveCount)).toBe(0);
+    expect(s4Obs.marks["opening-bgm-started"] - t34).toBeLessThanOrEqual(500);
+    expect(await app.evaluate(() => window.__bgmSpy.liveCount)).toBe(1);
+    expect(await app.evaluate(() => window.__bgmSpy.maxLiveCount)).toBe(1);
 
-    // 第4→第3 (Back: 0.5秒以内再開)
+    const spy4 = await app.evaluate(() => window.__bgmSpy);
+    const src4Entry = spy4.sources.at(-1);
+    expect(src4Entry.connectedViaGain).toBe(true);
+    expect(src4Entry.appliedGain).toBeCloseTo(0.18, 5);
+    expect(s4Obs.openingBgmLog.at(-1).gain).toBeCloseTo(0.18, 5);
+
+    // TC-073: 第2・第3・第4シーンのブラウザ実再生 GainNode ゲイン適用・全ペア実効 RMS 差 ±3.0 dB 以内・非クリッピングを検証
+    const src2Stats = await app.evaluate((idx) => window.__bgmSpy.getSourceStats(idx), src2Entry.index);
+    const src3Stats = await app.evaluate((idx) => window.__bgmSpy.getSourceStats(idx), src3Entry.index);
+    const src4Stats = await app.evaluate((idx) => window.__bgmSpy.getSourceStats(idx), src4Entry.index);
+    const loudnessVerdict = evaluateBgmLoudnessBalance([
+      { key: "scene2", rms: src2Stats.rms, gain: src2Entry.appliedGain, peak: src2Stats.peak },
+      { key: "scene3", rms: src3Stats.rms, gain: src3Entry.appliedGain, peak: src3Stats.peak },
+      { key: "scene4", rms: src4Stats.rms, gain: src4Entry.appliedGain, peak: src4Stats.peak },
+    ]);
+    expect(loudnessVerdict.ok).toBe(true);
+    expect(loudnessVerdict.pairs.length).toBe(3);
+    expect(loudnessVerdict.maxAbsDiffDb).toBeLessThanOrEqual(3.0);
+    expect(loudnessVerdict.clipped).toBe(false);
+
+    // TC-062 & TC-067 (第4シーン): space-adventure-synth.wav SHA-256 一致・PCM WAV 品質検証・外部通信 0件
+    const bytes4 = await app.evaluate(async (url) => {
+      const r = await fetch(url);
+      return Array.from(new Uint8Array(await r.arrayBuffer()));
+    }, s4Obs.openingBgmUrl);
+    const bytes4Buf = Buffer.from(bytes4);
+    const actualSha4 = crypto.createHash("sha256").update(bytes4Buf).digest("hex");
+    expect(actualSha4).toBe(expectedSynthSha);
+    const wavMetrics4 = parseWavMetrics(bytes4Buf);
+    expect(validatePcmWavQuality(wavMetrics4).ok).toBe(true);
+    expect(validateLoopBoundaryQuality(wavMetrics4).ok).toBe(true);
+    expect(wavMetrics4.sampleRate).toBeGreaterThanOrEqual(44100);
+    expect(wavMetrics4.bitsPerSample).toBe(16);
+    expect(wavMetrics4.channels).toBe(2);
+    expect(wavMetrics4.maxLrDiff).toBeGreaterThan(0);
+    expect(wavMetrics4.maxNormAmp).toBeGreaterThanOrEqual(0.30);
+    expect(wavMetrics4.maxNormAmp).toBeLessThanOrEqual(0.95);
+    expect(wavMetrics4.joinNormDiff).toBeLessThanOrEqual(0.05);
+    expect(wavMetrics4.boundarySilenceSec).toBeLessThan(0.05);
+
+    // 第4→第3 (Back: 0.2秒以内停止・0.5秒以内 cosmic-heartbeat.wav 再開)
     const t43 = await app.evaluate(() => performance.now());
     await app.click("#btn-opening-back");
     const s3Back = await waitForBgmTrack(app, "scene3", 2000);
     expect(s3Back.openingStep).toBe("scene3");
+    expect(s3Back.marks["opening-bgm-stopped"] - t43).toBeLessThanOrEqual(200);
     expect(s3Back.marks["opening-bgm-started"] - t43).toBeLessThanOrEqual(500);
     expect(await app.evaluate(() => window.__bgmSpy.liveCount)).toBe(1);
 
@@ -884,18 +908,39 @@ test("オープニング BGM 再生開始・切替・停止遅延・音量バラ
     expect(s2Back.marks["opening-bgm-started"] - t32).toBeLessThanOrEqual(500);
     expect(await app.evaluate(() => window.__bgmSpy.liveCount)).toBe(1);
 
-    // 第2→第3→第4→第5→クリックスキップ（無音維持）
+    // TC-061 & TC-069 (第3シーン): 2周以上（>= 2 * buffer.duration = 24.0秒）実再生を通過させ連続ループを検証する
     await app.click("#btn-opening-next");
     await waitForBgmTrack(app, "scene3", 2000);
-
-    // TC-061 & TC-069: 第3シーンで 2周以上（>= 2 * buffer.duration = 32.0秒）実再生を通過させ、
-    // AnalyserNode 並列観測と AudioContext.currentTime 監視で連続ループ・無音ギャップ < 0.05秒・重複 0件を検証する
-    const loopSamples = [];
-    const startWall = Date.now();
-    while (Date.now() - startWall < 42000) {
+    const loopSamples3 = [];
+    const startWall3 = Date.now();
+    while (Date.now() - startWall3 < 32000) {
       const snap = await app.evaluate(() => window.__bgmSpy.sampleLiveAudio());
       if (snap) {
-        loopSamples.push(snap);
+        loopSamples3.push(snap);
+        if (snap.elapsedCtxSec >= snap.duration * 2.04) {
+          break;
+        }
+      }
+      await app.waitForTimeout(1000);
+    }
+    const finalLive3 = loopSamples3.at(-1);
+    expect(finalLive3).toBeTruthy();
+    expect(finalLive3.elapsedCtxSec).toBeGreaterThanOrEqual(finalLive3.duration * 2);
+    expect(finalLive3.loop).toBe(true);
+    expect(finalLive3.liveCount).toBe(1);
+    expect(loopSamples3.some((s) => s.elapsedCtxSec < s.duration && s.livePeak > 0.005)).toBe(true);
+    expect(loopSamples3.some((s) => s.elapsedCtxSec >= s.duration && s.elapsedCtxSec < s.duration * 2 && s.livePeak > 0.005)).toBe(true);
+    expect(loopSamples3.some((s) => s.elapsedCtxSec >= s.duration * 2 && s.livePeak > 0.005)).toBe(true);
+
+    // TC-061 & TC-069 (第4シーン): 2周以上（>= 2 * buffer.duration = 32.0秒）実再生を通過させ連続ループを検証する
+    await app.click("#btn-opening-next");
+    await waitForBgmTrack(app, "scene4", 2000);
+    const loopSamples4 = [];
+    const startWall4 = Date.now();
+    while (Date.now() - startWall4 < 42000) {
+      const snap = await app.evaluate(() => window.__bgmSpy.sampleLiveAudio());
+      if (snap) {
+        loopSamples4.push(snap);
         if (snap.elapsedCtxSec >= snap.duration * 2.04) {
           break;
         }
@@ -903,26 +948,26 @@ test("オープニング BGM 再生開始・切替・停止遅延・音量バラ
       await app.waitForTimeout(1000);
     }
     const spyAfterLoop = await app.evaluate(() => window.__bgmSpy);
-    const finalLive = loopSamples.at(-1);
-    expect(finalLive).toBeTruthy();
-    expect(finalLive.elapsedCtxSec).toBeGreaterThanOrEqual(finalLive.duration * 2);
-    expect(finalLive.loop).toBe(true);
-    expect(finalLive.liveCount).toBe(1);
+    const finalLive4 = loopSamples4.at(-1);
+    expect(finalLive4).toBeTruthy();
+    expect(finalLive4.elapsedCtxSec).toBeGreaterThanOrEqual(finalLive4.duration * 2);
+    expect(finalLive4.loop).toBe(true);
+    expect(finalLive4.liveCount).toBe(1);
     expect(spyAfterLoop.liveCount).toBe(1);
     expect(spyAfterLoop.maxLiveCount).toBe(1);
     expect(spyAfterLoop.sources.at(-1).loop).toBe(true);
-    expect(loopSamples.some((s) => s.elapsedCtxSec < s.duration && s.livePeak > 0.005)).toBe(true);
-    expect(loopSamples.some((s) => s.elapsedCtxSec >= s.duration && s.elapsedCtxSec < s.duration * 2 && s.livePeak > 0.005)).toBe(true);
-    expect(loopSamples.some((s) => s.elapsedCtxSec >= s.duration * 2 && s.livePeak > 0.005)).toBe(true);
+    expect(loopSamples4.some((s) => s.elapsedCtxSec < s.duration && s.livePeak > 0.005)).toBe(true);
+    expect(loopSamples4.some((s) => s.elapsedCtxSec >= s.duration && s.elapsedCtxSec < s.duration * 2 && s.livePeak > 0.005)).toBe(true);
+    expect(loopSamples4.some((s) => s.elapsedCtxSec >= s.duration * 2 && s.livePeak > 0.005)).toBe(true);
 
-    // 0.1秒間隔で連続 6回押下（scene3 -> scene2 -> scene3 -> scene4 -> scene3 -> scene2 -> scene1）
+    // 0.1秒間隔で連続 6回押下（scene4 -> scene3 -> scene2 -> scene3 -> scene2 -> scene1 -> scene2: 最終停止先の1曲のみ）
     const rapidActions = [
       "#btn-opening-back",
+      "#btn-opening-back",
       "#btn-opening-next",
+      "#btn-opening-back",
+      "#btn-opening-back",
       "#btn-opening-next",
-      "#btn-opening-back",
-      "#btn-opening-back",
-      "#btn-opening-back",
     ];
     for (let i = 0; i < rapidActions.length; i += 1) {
       await app.click(rapidActions[i]);
@@ -934,15 +979,24 @@ test("オープニング BGM 再生開始・切替・停止遅延・音量バラ
 
     const afterMash = await readApp(app);
     const spyAfterMash = await app.evaluate(() => window.__bgmSpy);
-    expect(afterMash.openingStep).toBe("scene1");
-    expect(afterMash.openingBgmTrack).toBe("none");
-    expect(spyAfterMash.liveCount).toBe(0);
+    expect(afterMash.openingStep).toBe("scene2");
+    expect(afterMash.openingBgmTrack).toBe("scene2");
+    expect(spyAfterMash.liveCount).toBe(1);
     expect(spyAfterMash.maxLiveCount).toBe(1);
     expect(afterMash.openingBgmLog.every((item) => item.activeCount <= 1)).toBe(true);
 
-    // 第1→第2→第3→第4→第5→スキップで設定画面無音を確認
-    await skipOpeningToSetting(app);
-    const settingObs = await readApp(app);
+    // 第2→第3→第4→第5（0.2秒以内停止）→スキップで設定画面無音を確認
+    await app.click("#btn-opening-next");
+    await waitForBgmTrack(app, "scene3", 2000);
+    await app.click("#btn-opening-next");
+    await waitForBgmTrack(app, "scene4", 2000);
+    const t45 = await app.evaluate(() => performance.now());
+    await app.click("#btn-opening-next");
+    const s5Obs = await waitForBgmTrack(app, "none", 1000);
+    expect(s5Obs.openingStep).toBe("scene5");
+    expect(s5Obs.marks["opening-bgm-stopped"] - t45).toBeLessThanOrEqual(200);
+    await app.click("#opening-stage");
+    const settingObs = await waitForState(app, "setting", 2000);
     expect(settingObs.state).toBe("setting");
     expect(settingObs.openingBgmTrack).toBe("none");
     expect(await app.evaluate(() => window.__bgmSpy.liveCount)).toBe(0);
@@ -958,10 +1012,12 @@ test("異常系：BGM ファイル欠損・破損デコード失敗・音声出�
   const modes = [
     { name: "missing", setup: (dest) => {
       copyWithoutBgmAsset(EXT_PATH, dest, "gymnopedie1.ogg");
+      fs.rmSync(path.join(dest, "assets", "audio", "cosmic-heartbeat.wav"));
       fs.rmSync(path.join(dest, "assets", "audio", "space-adventure-synth.wav"));
     } },
     { name: "corrupt", setup: (dest) => {
       copyWithCorruptBgmAsset(EXT_PATH, dest, "gymnopedie1.ogg");
+      fs.writeFileSync(path.join(dest, "assets", "audio", "cosmic-heartbeat.wav"), Buffer.from("CORRUPTED"));
       fs.writeFileSync(path.join(dest, "assets", "audio", "space-adventure-synth.wav"), Buffer.from("CORRUPTED"));
     } },
     { name: "no-device", setup: (dest) => {
@@ -1258,14 +1314,16 @@ test("設定ボタン 2秒長押し早送りと上限・下限固定・ポイン
   }
 });
 
-test("v4.6 第3シーンシンセBGM/単一成人男性話者ジュワッチ音声プロソディ実測・境界検証・マニフェスト及び配布文書構造整合 (TC-037, TC-071, TC-072, TC-075, TC-077)", async () => {
+test("v4.8 第3シーン新曲3要素・単一成人男性話者ジュワッチ音声プロソディ実測・境界検証・マニフェスト及び配布文書構造整合 (TC-037, TC-071, TC-072, TC-075, TC-077, TC-081)", async () => {
   // Arrange
   const manifest = JSON.parse(fs.readFileSync(path.resolve("extension/manifest.json"), "utf8"));
-  expect(manifest.version).toBe("4.6.0");
+  expect(manifest.version).toBe("4.8.0");
   expect(validateManifestDescription(manifest.description).ok).toBe(true);
   expect(manifest.description.length).toBe(126);
   const diskWav = fs.readFileSync(path.resolve("extension/assets/audio/juwacchi.wav"));
   const expectedSha = crypto.createHash("sha256").update(diskWav).digest("hex");
+  const cosmicWav = fs.readFileSync(path.resolve("extension/assets/audio/cosmic-heartbeat.wav"));
+  expect(validateCosmicHeartbeat(cosmicWav).ok).toBe(true);
   const eduTerms = forbiddenEduTerms(SW105_PATH);
   const readmeText = fs.readFileSync(path.resolve("README.md"), "utf8");
   const licenseText = fs.readFileSync(path.resolve("LICENSE"), "utf8");
@@ -1392,6 +1450,7 @@ test("v4.6 第3シーンシンセBGM/単一成人男性話者ジュワッチ音�
     const hashes = {
       fountain: crypto.createHash("sha256").update(fs.readFileSync(path.resolve("extension/assets/images/fountain-stieglitz.jpg"))).digest("hex"),
       gymnopedie1: crypto.createHash("sha256").update(fs.readFileSync(path.resolve("extension/assets/audio/gymnopedie1.ogg"))).digest("hex"),
+      cosmicHeartbeat: crypto.createHash("sha256").update(cosmicWav).digest("hex"),
       spaceAdventureSynth: crypto.createHash("sha256").update(fs.readFileSync(path.resolve("extension/assets/audio/space-adventure-synth.wav"))).digest("hex"),
       juwacchi: expectedSha,
     };
@@ -1508,14 +1567,19 @@ test("ジュワッチ音声のブラウザ実再生実効音量バランス実�
     const spy2 = await app.evaluate(() => window.__bgmSpy);
     const src2Entry = spy2.sources.at(-1);
 
-    // 第2シーン -> 第3シーン（space-adventure-synth.wav）
+    // 第2シーン -> 第3シーン（cosmic-heartbeat.wav）
     await app.click("#btn-opening-next");
     await waitForBgmTrack(app, "scene3", 2000);
     const spy3 = await app.evaluate(() => window.__bgmSpy);
     const src3Entry = spy3.sources.at(-1);
 
-    // 第4シーン -> 第5シーン -> 設定画面 -> 1:00 でカウントダウン開始 -> 終了まで待機
+    // 第3シーン -> 第4シーン（space-adventure-synth.wav）
     await app.click("#btn-opening-next");
+    await waitForBgmTrack(app, "scene4", 2000);
+    const spy4 = await app.evaluate(() => window.__bgmSpy);
+    const src4Entry = spy4.sources.at(-1);
+
+    // 第4シーン -> 第5シーン -> 設定画面 -> 1:00 でカウントダウン開始 -> 終了まで待機
     await app.click("#btn-opening-next");
     await app.waitForTimeout(150);
     await app.click("#app");
@@ -1524,7 +1588,7 @@ test("ジュワッチ音声のブラウザ実再生実効音量バランス実�
     await app.click("#btn-start");
     await waitForState(app, "endingDots", 65000);
 
-    // Act: 第2・第3シーン BGM とジュワッチ音声の GainNode ゲインと実効 RMS をブラウザ内で計測
+    // Act: 第2・第3・第4シーン BGM とジュワッチ音声の GainNode ゲインと実効 RMS をブラウザ内で計測
     const spyEnd = await app.evaluate(() => window.__bgmSpy);
     const juwacchiEntry = spyEnd.sources.find(
       (s) => s.loop === false && s.duration >= 0.55 && s.duration <= 0.85
@@ -1535,6 +1599,7 @@ test("ジュワッチ音声のブラウザ実再生実効音量バランス実�
 
     const src2Stats = await app.evaluate((idx) => window.__bgmSpy.getSourceStats(idx), src2Entry.index);
     const src3Stats = await app.evaluate((idx) => window.__bgmSpy.getSourceStats(idx), src3Entry.index);
+    const src4Stats = await app.evaluate((idx) => window.__bgmSpy.getSourceStats(idx), src4Entry.index);
     const juwacchiStats = await app.evaluate((idx) => window.__bgmSpy.getSourceStats(idx), juwacchiEntry.index);
 
     const verdict = evaluateJuwacchiLoudnessBalance(
@@ -1546,13 +1611,17 @@ test("ジュワッチ音声のブラウザ実再生実効音量バランス実�
       juwacchiEntry.appliedGain,
       src2Stats.peak,
       src3Stats.peak,
-      juwacchiStats.peak
+      juwacchiStats.peak,
+      src4Stats.rms,
+      src4Entry.appliedGain,
+      src4Stats.peak
     );
 
     // Assert (TC-078)
     expect(verdict.ok).toBe(true);
     expect(Math.abs(verdict.diffVsScene2Db)).toBeLessThanOrEqual(3.0);
     expect(Math.abs(verdict.diffVsScene3Db)).toBeLessThanOrEqual(3.0);
+    expect(Math.abs(verdict.diffVsScene4Db)).toBeLessThanOrEqual(3.0);
     expect(verdict.clipped).toBe(false);
     expect(httpRequests.length).toBe(0);
 

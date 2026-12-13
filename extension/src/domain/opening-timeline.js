@@ -1,7 +1,7 @@
 /**
  * ファイル名： opening-timeline.js
- * バージョン番号： 4.0.0
- * 作成日： 2026-11-19
+ * バージョン番号： 4.8.0
+ * 作成日： 2026-12-08
  * プログラマ名： Phase 4 生成担当
  * ファイルの概要： オープニング第1〜第4シーンの前後手動遷移、前後ボタン表示可否、画像種別、BGMトラック識別子、および第5シーンのランプ拡大倍率を計算する。
  * 対応機能ID（トレーサビリティ）： UNIT-003, REQ-001
@@ -43,7 +43,7 @@ const STATIC_SCENE_FRAMES = Object.freeze({
     sceneIndex: 4,
     scale: 1,
     imageKind: "none",
-    bgmTrack: "none",
+    bgmTrack: "scene4",
     showBack: true,
     showNext: true,
   }),

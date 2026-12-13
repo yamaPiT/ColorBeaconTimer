@@ -1,7 +1,7 @@
 /**
  * ファイル名： renderer.test.js
- * バージョン番号： 4.5.0
- * 作成日： 2026-11-25
+ * バージョン番号： 4.8.0
+ * 作成日： 2026-12-08
  * プログラマ名： Phase 4 生成担当
  * ファイルの概要： UNIT-010（日英常時併記画面描画・実ビューポート幅640px以上対応レスポンシブレイアウト・EXITボタン制御・説明文検証）の単体テストを実行する。
  * 対応機能ID（トレーサビリティ）： UNIT-010, REQ-001, REQ-002, REQ-003, REQ-006, REQ-007, TC-004, TC-006, TC-008, TC-020, TC-056, TC-075, TC-076
@@ -354,7 +354,7 @@ test("UNIT-010 render", async (t) => {
       openingBackVisible: true,
       openingNextVisible: true,
       openingBgmTrack: "scene3",
-      openingBgmUrl: "chrome-extension://id/assets/audio/space-adventure-synth.wav",
+      openingBgmUrl: "chrome-extension://id/assets/audio/cosmic-heartbeat.wav",
     }, dom);
     // Assert
     assert.equal(dom.openingTitle.hidden, false);
@@ -365,15 +365,15 @@ test("UNIT-010 render", async (t) => {
     assert.equal(dom.openingText.textContent, [
       "・ダダと言えば、ダダイズムの影響を受けて命名された宇宙怪獣（1967年1月22日放送のTV番組）",
       "・お約束通りにヒーローに倒されたが根強い人気があり、スイス大使館で2016年に開催されたダダイズム100周年パーティーに招待された。",
-      "・流れる曲は1970〜80年代レトロフューチャー風の宇宙冒険シンセサイザー音楽",
+      "・流れる曲は宇宙をイメージする高周波音に心臓の鼓動音が重なるオリジナル音楽",
       "",
       '• Speaking of "Dada," it also brings to mind the space monster named under the influence of Dadaism (a TV show broadcast on January 22, 1967).',
       "• Although defeated by the hero as expected, it remained deeply popular and was invited to the Dadaism 100th Anniversary Party held at the Swiss Embassy in 2016.",
-      "• The music playing is 1970s–80s retro-futuristic space-adventure synthesizer music.",
+      "• The music playing is an original piece layering a heartbeat-like pulse over a high-frequency cosmic tone.",
     ].join("\n"));
     assert.equal(dom.app.dataset.openingBgm, "scene3");
 
-    // Act: scene4 (連想ゲーム3 / Association Game 3 コロンなし・日英・画像なし・BGM none)
+    // Act: scene4 (連想ゲーム3 / Association Game 3 コロンなし・日英・画像なし・BGM scene4)
     render({
       ...baseVm,
       openingStep: "scene4",
@@ -381,8 +381,8 @@ test("UNIT-010 render", async (t) => {
       openingImageKind: "none",
       openingBackVisible: true,
       openingNextVisible: true,
-      openingBgmTrack: "none",
-      openingBgmUrl: "",
+      openingBgmTrack: "scene4",
+      openingBgmUrl: "chrome-extension://id/assets/audio/space-adventure-synth.wav",
     }, dom);
     // Assert
     assert.equal(dom.openingTitle.hidden, false);
@@ -392,11 +392,13 @@ test("UNIT-010 render", async (t) => {
     assert.equal(dom.openingText.textContent, [
       "・ダダを倒したのは、胸にランプが光る、あのヒーロー。",
       "・そして、続くカラービームタイマーのプログラムは、DADA（Document-and-Agent-Driven Agile）プロセスで開発された",
+      "・流れる曲は1970〜80年代レトロフューチャー風の宇宙冒険シンセサイザー音楽",
       "",
       "• The one who defeated Dada was that hero with a glowing lamp on his chest.",
       "• And the ColorBeaconTimer program that follows was developed using the DADA (Document-and-Agent-Driven Agile) process.",
+      "• The music playing is 1970s–80s retro-futuristic space-adventure synthesizer music.",
     ].join("\n"));
-    assert.equal(dom.app.dataset.openingBgm, "none");
+    assert.equal(dom.app.dataset.openingBgm, "scene4");
 
     // Act: scene5 (0.6x, タイトル・本文・画像・前後ボタンすべて非表示)
     render({ ...baseVm, openingStep: "scene5", openingSceneIndex: 5, openingImageKind: "blueLamp", openingScale: 0.6, openingBackVisible: false, openingNextVisible: false }, dom);
