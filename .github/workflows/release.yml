@@ -1,0 +1,80 @@
+# UNIT-012 / REQ-006
+# ColorBeaconTimer 配布用 GitHub Actions ワークフロー（方式 R1 / P2 一般公開 × Z1 通常プログラム）
+
+name: Release Package
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: "公開タグ名（例: v4.8.0。未指定時は実行ブランチ参照名を使用）"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: リポジトリを取得
+        uses: actions/checkout@v4
+
+      - name: Python 環境を準備
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: DADA 共通回帰テストを実行
+        run: |
+          python -B -m unittest discover -s tests
+          find tests tools -name __pycache__ -type d -exec rm -rf {} +
+
+      - name: 安全監査を実行（方式 R1 設定適用）
+        run: |
+          python -B tools/release_audit.py --root . --scope all --config docs/dist/audit_config.json --summary
+
+      - name: 配布タグと出力ファイル名を解決
+        id: meta
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ -n "${{ inputs.release_tag }}" ]; then
+            TAG_NAME="${{ inputs.release_tag }}"
+          else
+            TAG_NAME="${GITHUB_REF_NAME}"
+          fi
+          echo "tag=${TAG_NAME}" >> "${GITHUB_OUTPUT}"
+          echo "version_zip=dist/ColorBeaconTimer_${TAG_NAME}.zip" >> "${GITHUB_OUTPUT}"
+          echo "fixed_zip=dist/ColorBeaconTimer_latest.zip" >> "${GITHUB_OUTPUT}"
+          echo "manual_pdf=docs/dist/manual.pdf" >> "${GITHUB_OUTPUT}"
+
+      - name: マニュアルPDF必須検証・配布ZIP生成を実行
+        run: |
+          python -B tools/package_release.py \
+            --root . \
+            --output "${{ steps.meta.outputs.version_zip }}" \
+            --fixed-output "${{ steps.meta.outputs.fixed_zip }}" \
+            --map "${{ steps.meta.outputs.manual_pdf }}:manual.pdf" \
+            --require-manual \
+            --forbid-unsigned-scripts \
+            --summary
+
+      - name: 配布アセット3点（固定名ZIP・バージョン付ZIP・マニュアルPDF）を公開
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG_NAME="${{ steps.meta.outputs.tag }}"
+          VERSION_ZIP="${{ steps.meta.outputs.version_zip }}"
+          FIXED_ZIP="${{ steps.meta.outputs.fixed_zip }}"
+          MANUAL_PDF="${{ steps.meta.outputs.manual_pdf }}"
+          gh release create "${TAG_NAME}" \
+            "${FIXED_ZIP}" \
+            "${VERSION_ZIP}" \
+            "${MANUAL_PDF}" \
+            --title "ColorBeaconTimer ${TAG_NAME}" \
+            --notes "ColorBeaconTimer ${TAG_NAME} の配布アセット 3 点（固定名 ZIP・バージョン付 ZIP・導入操作マニュアル PDF）を公開しました。"

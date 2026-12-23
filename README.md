@@ -1,3 +1,5 @@
+> **一般利用者向けダウンロード・導入ページはこちら**: https://yamaPiT.github.io/ColorBeaconTimer/
+
 # ColorBeaconTimer
 
 残り時間に応じて青く光り、赤く線形加速点滅し、終了時に音声とランダムドット飛散で知らせるオリジナルのカウントダウンタイマーです。Google Chrome 拡張機能（Manifest V3）として開発しています。
@@ -93,7 +95,7 @@ npm test
 
 ## 開発プロセス（DADAプロセス）
 
-本リポジトリは [DADA（Document-and-Agent-Driven Agile）プロセス](https://github.com/yamaPiT/DADAProcess)（v7.2.4、取り込みコミット `377a04a`）を用いたプログラム開発例です。要求定義・総合テスト仕様・設計・実装の全工程で開発文書（`docs/artifacts/`）を唯一の情報源（Single Source of Truth）として維持しています。
+本リポジトリは [DADA（Document-and-Agent-Driven Agile）プロセス](https://github.com/yamaPiT/DADAProcess)（v7.3.1、取り込みコミット `102d945`、開発文書 v5.0 刷新済み）を用いたプログラム開発例です。要求定義・総合テスト仕様・設計・実装の全工程で開発文書（`docs/artifacts/`）を唯一の情報源（Single Source of Truth）として維持しています。
 
 工程ごとのレビュー記録表（`REV101_*`）と機械チェックツールによる自己校正レビューを組み合わせています。対象ツールは `tools/dada_verify.py` / `tools/dada_check.py` / `tools/dada_impact.py` / `tools/dada_regression.py` / `tools/dada_metrics.py` / `tools/asdoq_lint.py` / `tools/style_check.py` です。
 

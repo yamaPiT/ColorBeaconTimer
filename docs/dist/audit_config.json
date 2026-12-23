@@ -1,0 +1,11 @@
+{
+  "exclude_paths": [
+    "tests/test_package_release.py",
+    "tools/asdoq_dictionary.json",
+    "docs/process/.style_snapshots",
+    "node_modules",
+    "dist",
+    "test-results",
+    "playwright-report"
+  ]
+}

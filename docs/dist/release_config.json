@@ -1,0 +1,28 @@
+{
+  "_comment": "ColorBeaconTimer Z1 end-user release configuration (Chrome extension)",
+  "preset": "end-user",
+  "dist_readme": "docs/dist/README_DIST.md",
+  "dist_license": "docs/dist/LICENSE_DIST.txt",
+  "output": "dist/ColorBeaconTimer_v4.8.0.zip",
+  "fixed_output": "dist/ColorBeaconTimer_latest.zip",
+  "require_manual": true,
+  "forbid_unsigned_scripts": true,
+  "include": [],
+  "exclude": [
+    "node_modules",
+    ".cursor",
+    ".github",
+    "site",
+    "dist",
+    "test-results",
+    "playwright-report",
+    "package.json",
+    "package-lock.json",
+    "playwright.config.js",
+    "*.log",
+    "*.tmp"
+  ],
+  "map": {
+    "docs/dist/manual.pdf": "manual.pdf"
+  }
+}
