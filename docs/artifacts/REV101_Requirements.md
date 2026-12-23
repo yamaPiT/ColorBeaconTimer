@@ -676,3 +676,61 @@ TBD-b（249行）は「時点」、TBD-c（250行）は「確認」、TBD-d（25
 - **指摘および修正記録**:
   - Open High: 0 件 / Open Mid: 0 件 / Open Low: 0 件（`R001`〜`R036` 全件 `Closed`）
 - **レビュー判定**: **APPROVED**（`REVIEW: APPROVED` / Open High 0 件 / Open Mid 0 件 / Open Low 0 件 / 機械検証 `OK`。`Minor(軽微設計差分)`・Phase 1+2 統合ゲート運用のため、Phase 2 `SWP6` 差分更新へ引き継ぎ可能）
+
+## 第25回レビュー（v5.0 Major・自律型 文書品質全面刷新・1周目・requirements-reviewer）
+
+- **発生日**: 2026-12-23
+- **対象**: `docs/artifacts/SW105_ソフトウェア要求仕様書.md` 版数 5.0（最終更新日 2026-12-23、承認状態 `承認待ち（v5.0・Major・自律型）`）
+- **適用プロファイル・選択特性**: `sw105`（全6特性単一コンテキスト順次反証レビュー：`C1_purpose` 目的適合性、`C2_maintainability` 保守性、`C3_consistency` 整合性、`C4_understandability` 理解容易性、`C5_readability` 可読性、`C6_conformance` 規範適合性）
+- **思考過程**:
+  - **①現在地**: Phase 1 独立レビュー 1周目（`SW105` v5.0 Major・自律型）。既存プログラム（`extension/` `"4.8.0"`）の動作を維持した文書品質全面刷新（SSOT 集約・1.1 節へのアジャイル要求改訂強みの明記・ASDoQ 準拠）および既存自動テスト契約 4 項目の維持状況を独立検証する。
+  - **②判断の根拠**: `dada_verify.py`・`style_check.py lint` の再実行結果、既存自動テスト契約 4 項目（`harness.js` / `documents.test.js` の抽出・照合ロジック相当の検証）、`extension/` ソース（`renderer.js`・`opening-timeline.js`・`constants.js`・`blink-interval.js`・`remaining-time.js`・`setting-time.js`）との突合、ならびに ASDoQ 全 6 特性に対する反証レビュー結果に基づき判定する。
+  - **③次の一手**: High 指摘 0 件、既存自動テスト契約 4 項目全合格、`REQ-001`〜`REQ-007` と `extension/` 実装の完全整合、1.1 節冒頭表記の確認完了により総合判定を `REVIEW: APPROVED` とする。あわせて、反証レビューで検出した非ブロッキング指摘（`R037`: Mid、`R038`・`R039`: Low）を記録し、親エージェント／次工程へ引き継ぐ。
+- **機械チェック結果（1周目）**:
+  - `python tools/dada_verify.py --phase 1 --input docs/artifacts/SW105_ソフトウェア要求仕様書.md --profile sw105 --changed-ids REQ-001,REQ-002,REQ-003,REQ-004,REQ-005,REQ-006,REQ-007 --decision off --summary`: 終了コード `0`（`DADA-VERIFY: WARN | scope=phase=1,input=docs/artifacts/SW105_ソフトウェア要求仕様書.md | High=0 / Mid=1 / 要確認=7 | cache=HIT | decision1=off (local_rule_fallback) | model=gemini-decision-2`）。
+    - **`Mid=1` の精査**: `L13` の `asdoq_lint:RULE-606`（`を作成した後から要求を`）は、Product Owner 承認済み文言かつ連体修飾節（「アジャイル的にプログラムを作成した後」）＋主節（「要求を出し直しても」）の正当な日本語であり誤検知のため**許容**（指摘化しない）。
+    - **`要確認=7` の精査**: `dada_regression:DOC-SIG-WARN`（`REQ-001`〜`REQ-007` 各 1 件）は v4.8 からの SSOT 集約（表2・表3・表5への定量基準一元化）および過去経緯ノイズ整理による重複数値・否定表現の減少を検出したものであり、仕様欠落は認めない（ただし `REQ-006` の記載先リスト不一致は `R037` として記録）。
+  - `python tools/style_check.py lint --input docs/artifacts/SW105_ソフトウェア要求仕様書.md --summary`: 終了コード `0`（`STYLE-LINT: OK | file=docs/artifacts/SW105_ソフトウェア要求仕様書.md | Mid=0 / 要確認=0`）。
+  - `dada_check` 照合: `SW105` REQ-ID 7 件（`REQ-001`〜`REQ-007`）、`REQ↔TC` 7/7 件、`REQ↔UNIT` 7/7 件、既存 `BUG101`・`REV101_*` 未解決なし。
+- **既存自動テスト契約 4 項目の維持確認**:
+  - ※注記: ワークツリー内に `@playwright/test` が未インストールのため `node --test tests/unit/documents.test.js` は `ERR_MODULE_NOT_FOUND` で起動不可であった。代替として、`tests/system/harness.js`（`forbiddenNames`・`forbiddenEduTerms`）および `tests/unit/documents.test.js`（L315-355）と同一の抽出・照合条件を Python で厳密検証した。
+  1. `禁止名称リスト` 8 件抽出: **合格**（`SW105` L57 表1セルから 8 文字列：`ウルトラマン`・`Ultraman`・`三面星人ダダ`・`三面怪人ダダ`・`Sanmen Seijin Dada`・`Sanmen Kaijin Dada`・`スペシウム光線`・`Specium Ray` を完全抽出。文書内出現は L57 の定義セルのみ）。
+  2. `あわせて、文書内に〜を記載しない` 5 件抽出: **合格**（`SW105` L345 から 5 語句：`教材`・`演習教材`・`講座`・`名古屋大学`・`enPiT-Pro` を完全抽出）。
+  3. 位置づけ・2特徴: **合格**（`DADAプロセスを用いたプログラム開発例`、特徴1：`開発文書` かつ `REV101`、特徴2：`アジャイル` かつ `要求改訂` が `SW105` L15・L17・L18・L345-347・L359-360 に存在）。
+  4. 旧教育用途禁止 5 語句の許可 3 パターン外出現ゼロ: **合格**（出現行は L15：`教材ではない`、L345：`を記載しない`、L359：`が記載されていないこと` の 3 箇所のみで許可外ヒット 0 件）。
+- **ASDoQ 全 6 特性 反証レビュー結果（合格根拠引用）**:
+  - **C1 目的適合性**: **合格**。L13 に PO 承認済み冒頭表記（`また、DADA プロセスの強みの一つとして、アジャイル的にプログラムを作成した後から要求を出し直しても、文書と検証を軸に安定して開発・品質向上できることを本開発で示している。`）が一字一句相当の形で明記され、PO 指示（「アジャイル的に、プログラムを作った後で要求を出し直しても、安定して開発できる」旨の簡潔な冒頭表記、プログラム動作維持、v5.0 化）を満たす。内部モジュール分割・合成アルゴリズム・音量調整方式・ウィンドウ外寸は `SW205` へ委任されており（L97・L131・L147・L316・L388）、設計越権はない。
+  - **C2 保守性**: **合格**。音声定量基準を表2（L140-148）、素材・権利根拠を表3（L154-164）、非機能定量基準を表5（L413-426）へ SSOT 集約し、未決定事項 0 件（L447・表6 L457 `TBD-01 解決済み`）および公開前確認項目（`H-01`〜`H-04`）を整理済み。
+  - **C3 整合性**: **条件付き合格（`R037`・`R039` 記録）**。`REQ-001`〜`REQ-007` の動作仕様・数値・計算式が `extension/` 実装（`constants.js`・`setting-time.js`・`remaining-time.js`・`blink-interval.js`・`opening-timeline.js`・`renderer.js`）と一致し、`REQ-001` 第1〜第4シーンのタイトル・日英本文全 23 文字列は `renderer.js` と **ミスマッチ 0 件** で完全一致した。一方、`REQ-006` 処理（11）（L345）と検証条件（L359）の対象文書リストに差異（`R037`: Mid）、および表3（L163）と `REQ-005` 検証条件（L326）の `SW205` 記載有無に軽微な差異（`R039`: Low）を検出した。
+  - **C4 理解容易性**: **条件付き合格（`R038` 記録）**。全要求 `REQ-001`〜`REQ-007` に `概要`・`入力 / 処理 / 出力`・`異常系`・`検証条件`・`優先度` が揃い、測定可能な基準と Phase 5 PO 聴感・目視判定が分離されている（例: `REQ-001` L243、`REQ-005` L322-327）。ただし同一概念に対する「進捗バー」（L45・L191）と「処理バー」（L245）の表記揺れ（`R038`: Low）がある。
+  - **C5 可読性**: **合格**。`style_check.py lint` は `Mid=0 / 要確認=0` であり、段落分割および複数要素フィールドのサブ箇条書き展開が適切に行われている。
+  - **C6 規範適合性**: **合格**。図キャプションは図下（図1 L93、図2 L120）、表キャプションは全表とも表上（表1 L52、表2 L140、表3 L154、表4 L390、表5 L413、表6 L449、表7 L463）。Mermaid ノード数は図1 = 5 ノード、図2 = 8 ノードでいずれも上限 10 ノード以下。禁止名称 8 文字列は L57 の定義セルのみに限定されている。
+- **指摘および修正記録**:
+  - Open High: **0 件** / Open Mid: **1 件**（`R037`） / Open Low: **2 件**（`R038`, `R039`）
+
+| 指摘ID | 発生日 | 対象ドキュメント・箇所 | 指摘内容 | 対応結果・修正内容 | ステータス |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| R037 | 2026-12-23 | SW105 v5.0 / L345（`REQ-006` 処理(11)）、L359（`REQ-006` 検証条件） | 【重要度: Mid】【ASDoQ:整合性-無矛盾性】`REQ-006` 処理(11)（L345）では「DADAプロセスを用いたプログラム開発例」の明記先に `LICENSE` と `extension/manifest.json` が含まれていない一方、検証条件（L359）では `LICENSE`・`extension/manifest.json` が含まれ逆に `SW105` が抜けている（`tests/unit/documents.test.js` L321-331 は `README.md`・`LICENSE`・`SOURCES.md`・`manifest.json`・`store-listing.txt`・`SWP6`・`SW205` の 7 文書を検査）。 ❌ Before: L345 `\`README.md\`・\`SW105\`・\`SWP6\`・\`SW205\`・\`extension/assets/SOURCES.md\`・\`extension/store-listing.txt\` に「DADAプロセスを用いたプログラム開発例」と明記する。` / L359 `\`README.md\`・\`LICENSE\`・\`extension/assets/SOURCES.md\`・\`extension/manifest.json\`・\`extension/store-listing.txt\`・\`SWP6\`・\`SW205\` に「DADAプロセスを用いたプログラム開発例」の位置づけがあること。` ✅ After: L345 `\`README.md\`・\`LICENSE\`・\`extension/assets/SOURCES.md\`・\`extension/manifest.json\`・\`extension/store-listing.txt\`・\`SW105\`・\`SWP6\`・\`SW205\` に「DADAプロセスを用いたプログラム開発例」と明記する。` / L359 `\`README.md\`・\`LICENSE\`・\`extension/assets/SOURCES.md\`・\`extension/manifest.json\`・\`extension/store-listing.txt\`・\`SW105\`・\`SWP6\`・\`SW205\` に「DADAプロセスを用いたプログラム開発例」の位置づけがあること。` | `SW105` v5.0 の `REQ-006` 処理(11)および検証条件の両方を `README.md`・`LICENSE`・`extension/assets/SOURCES.md`・`extension/manifest.json`・`extension/store-listing.txt`・`SW105`・`SWP6`・`SW205` の8文書へ統一した。 | Closed |
+| R038 | 2026-12-23 | SW105 v5.0 / L45（`1.2`）、L191（`REQ-001` 概要）、L245（`REQ-001` 検証条件） | 【重要度: Low】【ASDoQ:理解容易性-識別性 / 可読性-表記適切性】同一概念に対して L45・L191 が「進捗バー」、L245 が「処理バー」と表記揺れしている（1概念1名称。なお L469 改版履歴は過去経緯記録のため現状維持可）。 ❌ Before: L245 `オープニング全シーンおよび設定画面で、処理バー・言語切替ボタン・EXITボタンを表示せず、全要素が非重複・見切れなし・水平/垂直スクロールバーなしで収まること。` ✅ After: L245 `オープニング全シーンおよび設定画面で、進捗バー・言語切替ボタン・EXITボタンを表示せず、全要素が非重複・見切れなし・水平/垂直スクロールバーなしで収まること。` | `SW105` v5.0 の `REQ-001` 検証条件の「処理バー」を「進捗バー」へ修正し、1.2節・`REQ-001` 概要と表記統一した。 | Closed |
+| R039 | 2026-12-23 | SW105 v5.0 / L163（`表3` ジュワッチ音声 `必須記載先`）と L326（`REQ-005` 検証条件） | 【重要度: Low】【ASDoQ:整合性-無矛盾性 / 保守性-再利用性】`REQ-005` 検証条件（L326）は使用ツール・選定話者の再配布許諾確認結果およびクレジット表記先として `SW205` を含む 5 文書を挙げているが、表3 L163 の `必須記載先` は配布文書 4 箇所のみで `SW205` が記載されていない。 ❌ Before: L163 `\`README.md\`・\`LICENSE\`・\`extension/assets/SOURCES.md\`・\`extension/store-listing.txt\`` ✅ After: L163 `\`SW205\`（再配布許諾確認結果）・\`README.md\`・\`LICENSE\`・\`extension/assets/SOURCES.md\`・\`extension/store-listing.txt\`` | `SW105` v5.0 の表3 ジュワッチ音声 `必須記載先` に `SW205（再配布許諾確認結果）` を追加し、`REQ-005` 検証条件と整合させた。 | Closed |
+
+- **レビュー判定（1周目）**: **APPROVED**（`REVIEW: APPROVED` / Open High 0 件 / Open Mid 1 件［`R037`］ / Open Low 2 件［`R038`, `R039`］ / 機械検証終了コード `0`［`L13` `RULE-606` は PO 承認済み文言の誤検知として許容］ / 既存自動テスト契約 4 項目全合格）
+
+### 再レビュー（2周目・2026-12-23）
+
+- **対象**: `docs/artifacts/SW105_ソフトウェア要求仕様書.md` 版数 5.0（`R037`〜`R039` 修正後）
+- **思考過程**:
+  - **①現在地**: Phase 1 独立再レビュー 2周目（`SW105` v5.0）。作成役が `解決済（再確認待ち）` へ更新した `R037`・`R038`・`R039` の実ファイル修正、新規 High 指摘の有無、および既存自動テスト契約 4 項目の維持を差分確認する。
+  - **②判断の根拠**: `SW105` 該当行（L45・L163・L191・L245・L326・L345・L359）の直接確認、`dada_verify.py` / `style_check.py lint` 再実行結果、および契約 4 項目検証結果に基づく。
+  - **③次の一手**: `R037`〜`R039` の全件解消を確認して `Closed` へ更新し、Open 指摘 0 件の `REVIEW: APPROVED` として Phase 1 自律型ゲート通過へ引き継ぐ。
+- **修正確認結果**:
+  - `R037`（**Closed**）: L345（`REQ-006` 処理(11)）および L359（検証条件）の両方が `README.md`・`LICENSE`・`extension/assets/SOURCES.md`・`extension/manifest.json`・`extension/store-listing.txt`・`SW105`・`SWP6`・`SW205` の 8 文書へ完全統一されていることを確認。
+  - `R038`（**Closed**）: L245（`REQ-001` 検証条件）が「進捗バー」へ修正され、L45・L191 と完全統一（`処理バー` は改版履歴 L469 のみ）。
+  - `R039`（**Closed**）: L163（表3 ジュワッチ音声 `必須記載先`）に `` `SW205`（再配布許諾確認結果） `` が追記され、L326（`REQ-005` 検証条件）と完全整合。
+- **機械検証・契約チェック（2周目）**:
+  - `python tools/dada_verify.py --phase 1 --input docs/artifacts/SW105_ソフトウェア要求仕様書.md --profile sw105 --changed-ids REQ-001,REQ-002,REQ-003,REQ-004,REQ-005,REQ-006,REQ-007 --decision off`: 終了コード `0`（`DADA-VERIFY: WARN | High=0 / Mid=1 / 要確認=8`）。新規の `High`/`Mid` 指摘なし（`Mid=1` は L13 `RULE-606` PO 承認済み文言の誤検知許容、`要確認` のうち 1 件は本更新前の `R037〜R039` 未解決検出であり本 `Closed` 更新により解消。残り 7 件は `DOC-SIG-WARN` で変更なし）。
+  - `python tools/style_check.py lint --input docs/artifacts/SW105_ソフトウェア要求仕様書.md --summary`: 終了コード `0`（`STYLE-LINT: OK | Mid=0 / 要確認=0`）。
+  - 既存自動テスト契約 4 項目: 全合格（禁止名称 8 件、旧教育用途禁止 5 語句、位置づけ・2特徴、許可 3 パターン外出現 0 件）。
+- **指摘および修正記録（2周目完了時点）**:
+  - Open High: **0 件** / Open Mid: **0 件** / Open Low: **0 件**（`R001`〜`R039` 全件 `Closed`）
+- **レビュー判定（最終）**: **APPROVED**（`REVIEW: APPROVED` / Open High 0 件 / Open Mid 0 件 / Open Low 0 件 / 機械検証終了コード `0` / 契約 4 項目全合格）

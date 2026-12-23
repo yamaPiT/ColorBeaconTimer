@@ -14,7 +14,7 @@
     3. 既存のOffice資産（.docx / .xlsx / .pptx / .pdf）からのMarkdown抽出（import）と、
        既存書式・数式・レイアウトを壊さない差分反映（patch）を提供する。
 対応機能ID（トレーサビリティ）：
-    UNIT-001 (REQ-001)
+    UNIT-001 (REQ-001), UNIT-002 (REQ-002)
 
 サブコマンド:
     python tools/office_io.py init-templates [--out-dir docs/templates/office]
@@ -23,6 +23,7 @@
     python tools/office_io.py patch        --base <existing_office> --input <updated_md> --output <out_office> [--summary]
     python tools/office_io.py batch-export [--artifacts-dir docs/artifacts] [--out-dir docs/artifacts/office] [--formats docx,xlsx,pdf] [--summary]
     python tools/office_io.py inspect      --input <office_or_pdf> [--summary]
+    ※ --input は共通エイリアス --file / 互換エイリアス --target でも指定可能（同時指定不可）。
 
 終了コード:
     0 = 成功（High指摘なし） / 1 = 構造・レイアウト上の警告あり / 2 = 引数・実行エラー
@@ -1166,6 +1167,36 @@ def _set_docx_cell_shading(cell: Any, hex_color: str) -> None:
     tcPr.append(shd)
 
 
+def _style_docx_code_paragraph(
+    paragraph: Any,
+    fill_hex: str = "F1F5F9",
+    accent_hex: str = "2C5282",
+    border_hex: str = "CBD5E0",
+) -> None:
+    """DOCX のコードブロック段落へ薄灰色網掛けと左アクセント枠線を付与する。"""
+    from docx.oxml import parse_xml
+    from docx.oxml.ns import nsdecls
+
+    pPr = paragraph._p.get_or_add_pPr()
+    w_ns = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+    for tag in ("pBdr", "shd"):
+        for old in pPr.findall(f"{w_ns}{tag}"):
+            pPr.remove(old)
+    p_bdr = parse_xml(
+        f'<w:pBdr {nsdecls("w")}>'
+        f'<w:top w:val="single" w:sz="4" w:space="4" w:color="{border_hex}"/>'
+        f'<w:left w:val="single" w:sz="18" w:space="8" w:color="{accent_hex}"/>'
+        f'<w:bottom w:val="single" w:sz="4" w:space="4" w:color="{border_hex}"/>'
+        f'<w:right w:val="single" w:sz="4" w:space="6" w:color="{border_hex}"/>'
+        f'</w:pBdr>'
+    )
+    shd = parse_xml(
+        f'<w:shd {nsdecls("w")} w:val="clear" w:color="auto" w:fill="{fill_hex}"/>'
+    )
+    pPr.append(p_bdr)
+    pPr.append(shd)
+
+
 def _set_docx_table_borders(table: Any, hex_color: str = "A0A0A0") -> None:
     from docx.oxml import parse_xml
     from docx.oxml.ns import nsdecls
@@ -1417,6 +1448,7 @@ def export_md_to_docx(md_path: Path, out_path: Path,
             p = doc.add_paragraph(style="Normal")
             p.paragraph_format.left_indent = Pt(14)
             p.paragraph_format.right_indent = Pt(14)
+            _style_docx_code_paragraph(p)
             r = p.add_run(blk.text)
             _set_docx_run_font(r, FONT_MONO, FONT_JA_WORD_HEAD, size_pt=9.0, bold=False)
 
@@ -2615,6 +2647,36 @@ def _create_mermaid_pdf_drawing(mermaid_code: str, width_pt: float,
     return d
 
 
+def _build_pdf_code_box(code_text: str, usable_width: float, st_code_line: Any) -> Any:
+    """
+    ReportLab の Preformatted は backColor を描画しないため、
+    1列 Table で各行を包み、薄灰色背景＋左アクセント枠線付きのコード枠を構築する。
+    PDF からのコピペ互換を保つため &nbsp; は使わず半角スペース (U+0020) を維持する。
+    """
+    from reportlab.lib import colors
+    from reportlab.platypus import Preformatted, Table, TableStyle
+
+    lines = code_text.splitlines()
+    if not lines:
+        lines = [""]
+    rows = [[Preformatted(ln if ln != "" else " ", st_code_line)] for ln in lines]
+    tbl = Table(rows, colWidths=[usable_width], splitByRow=1)
+    tbl.setStyle(TableStyle([
+        ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#F1F5F9")),
+        ("LINEBEFORE", (0, 0), (0, -1), 2.2, colors.HexColor("#2C5282")),
+        ("LINEAFTER", (-1, 0), (-1, -1), 0.6, colors.HexColor("#CBD5E0")),
+        ("LINEABOVE", (0, 0), (-1, 0), 0.6, colors.HexColor("#CBD5E0")),
+        ("LINEBELOW", (0, -1), (-1, -1), 0.6, colors.HexColor("#CBD5E0")),
+        ("LEFTPADDING", (0, 0), (-1, -1), 8),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 8),
+        ("TOPPADDING", (0, 0), (-1, -1), 0.5),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 0.5),
+        ("TOPPADDING", (0, 0), (-1, 0), 6),
+        ("BOTTOMPADDING", (0, -1), (-1, -1), 6),
+    ]))
+    return tbl
+
+
 def export_md_to_pdf(md_path: Path, out_path: Path,
                      title_override: Optional[str] = None) -> None:
     from xml.sax.saxutils import escape
@@ -2671,10 +2733,10 @@ def export_md_to_pdf(md_path: Path, out_path: Path,
         "JaBullet", parent=st_body,
         leftIndent=12, firstLineIndent=-8, spaceAfter=3
     )
-    st_code = ParagraphStyle(
-        "JaCode", parent=st_body,
-        fontName=font_reg, fontSize=8.5, leading=12,
-        backColor=colors.HexColor("#F4F6F9"), borderPadding=5, leftIndent=6, rightIndent=6
+    st_code_line = ParagraphStyle(
+        "JaCodeLine", parent=st_body,
+        fontName=font_reg, fontSize=8.5, leading=12.0,
+        leftIndent=0, rightIndent=0, spaceBefore=0, spaceAfter=0,
     )
     st_th = ParagraphStyle(
         "JaTH", parent=st_body,
@@ -2729,8 +2791,8 @@ def export_md_to_pdf(md_path: Path, out_path: Path,
                     story.append(d_flow)
                     story.append(Spacer(1, 8))
                     continue
-            story.append(Preformatted(blk.text, st_code))
-            story.append(Spacer(1, 4))
+            story.append(_build_pdf_code_box(blk.text, usable_width, st_code_line))
+            story.append(Spacer(1, 6))
 
         elif blk.kind == "table" and blk.rows:
             c_cnt = max(len(r) for r in blk.rows)
@@ -3014,6 +3076,20 @@ def init_templates(out_dir: Path) -> List[str]:
 # CLI エントリポイント
 # ---------------------------------------------------------------------------
 
+def _add_input_alias_group(subparser: argparse.ArgumentParser, help_text: str) -> None:
+    """
+    関数名：_add_input_alias_group
+    戻り値：なし
+    引数：subparser (argparse.ArgumentParser) - サブコマンドパーサ, help_text (str) - --input のヘルプ文言
+    関数の概要：--input（正本）および互換エイリアス --file / --target を同時排他グループ（必須・dest='input'）で登録する。
+    対応機能ID（トレーサビリティ）：UNIT-002 (REQ-002)
+    """
+    group = subparser.add_mutually_exclusive_group(required=True)
+    group.add_argument("--input", dest="input", help=help_text)
+    group.add_argument("--file", dest="input", help="共通エイリアス（--input と同義）")
+    group.add_argument("--target", dest="input", help="互換エイリアス（--input と同義）")
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="DADA Process Office文書・PDF 決定論的入出力ツール (Word / Excel / PowerPoint / PDF)"
@@ -3026,13 +3102,13 @@ def build_parser() -> argparse.ArgumentParser:
 
     # import
     p_imp = sub.add_parser("import", help="既存のOffice文書またはPDF (.docx/.xlsx/.pptx/.pdf) をMarkdown (.md) に変換する")
-    p_imp.add_argument("--input", required=True, help="入力ファイルパス (.docx / .xlsx / .pptx / .pdf)")
+    _add_input_alias_group(p_imp, "入力ファイルパス (.docx / .xlsx / .pptx / .pdf)")
     p_imp.add_argument("--output", required=True, help="出力Markdownファイルパス (.md)")
     p_imp.add_argument("--summary", action="store_true", help="1行サマリのみ出力する（省トークン用）")
 
     # export
     p_exp = sub.add_parser("export", help="Markdown (.md) をOffice文書またはPDF (.docx/.xlsx/.pptx/.pdf) に変換する")
-    p_exp.add_argument("--input", required=True, help="入力Markdownファイルパス (.md)")
+    _add_input_alias_group(p_exp, "入力Markdownファイルパス (.md)")
     p_exp.add_argument("--output", required=True, help="出力ファイルパス (.docx / .xlsx / .pptx / .pdf)")
     p_exp.add_argument("--template", default=None, help="適用するOfficeテンプレート（省略時は Normal.dotm / Blank.potx / template_sheet.xlsx）")
     p_exp.add_argument("--title", default=None, help="文書タイトルの上書き指定")
@@ -3041,7 +3117,7 @@ def build_parser() -> argparse.ArgumentParser:
     # patch
     p_pat = sub.add_parser("patch", help="既存のOffice文書 (.docx/.xlsx/.pptx) の書式を保持したままMarkdownの変更を差分反映する")
     p_pat.add_argument("--base", required=True, help="ベースとなる既存Office文書 (.docx / .xlsx / .pptx)")
-    p_pat.add_argument("--input", required=True, help="改訂後のMarkdownファイルパス (.md)")
+    _add_input_alias_group(p_pat, "改訂後のMarkdownファイルパス (.md)")
     p_pat.add_argument("--output", required=True, help="差分反映後の出力Office文書パス")
     p_pat.add_argument("--summary", action="store_true", help="1行サマリのみ出力する（省トークン用）")
 
@@ -3054,7 +3130,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     # inspect
     p_ins = sub.add_parser("inspect", help="Office文書またはPDFの構造とレイアウト溢れを検査する")
-    p_ins.add_argument("--input", required=True, help="検査対象ファイルパス (.docx / .xlsx / .pptx / .pdf)")
+    _add_input_alias_group(p_ins, "検査対象ファイルパス (.docx / .xlsx / .pptx / .pdf)")
     p_ins.add_argument("--summary", action="store_true", help="1行サマリのみ出力する（省トークン用）")
 
     return parser

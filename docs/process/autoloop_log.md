@@ -7,8 +7,8 @@
 
 - **対象プロジェクト**: ColorBeaconTimer
 - **開発対象**: 従来型プログラム
-- **要求仕様の確認ゲート**: Phase 0 で PO 承認取得後、Phase 1〜4 完走（v4.6）
-- **最終更新日**: 2026-11-25
+- **要求仕様の確認ゲート**: Phase 0 で PO 承認取得後、Phase 1〜4 完走（v5.0 Major 自律型）
+- **最終更新日**: 2026-12-23
 
 ## 遷移条件（この6条件をすべて満たすときのみ PROCEED とする）
 
@@ -75,6 +75,11 @@
 | 44 | 2026-11-25 16:53 | Phase 2: 総合テスト仕様策定（v4.6 Major 開発Loop） | Phase 3: アーキテクチャ設計 | 0 / DADA-CHECK: 要対応（Mid指摘あり） \| High 0 / Mid 2 / 要確認 1 | APPROVED / 残High 0件 | PROCEED | 6条件すべて充足（SWP6 v4.6 計画承認済・TC-001〜TC-079全79件［自動66/手動13］・REQ↔TC 7/7網羅・第5〜6章未実施リセット・Mid 2件は新規TC-078/TC-079でPhase 4実装予定・REV101_Test APPROVED） |
 | 45 | 2026-11-25 17:02 | Phase 3: アーキテクチャ設計（v4.6 Major 開発Loop） | Phase 4: 実装・デバッグ・総合テスト報告 | 0 / DADA-CHECK: 要対応（Mid指摘あり） \| High 0 / Mid 2 / 要確認 1 | APPROVED / 残High 0件 | PROCEED | 6条件すべて充足（SW205 v4.6 承認済・UNIT-001 4.6.0・UNIT-008 JUWACCHI_GAIN=0.18設計とjuwacchi.wav早口/抑揚強化一括合成・ADR-018・表11全14件TBD確定・表12全79件網羅・Mid 2件はTC-078/TC-079でPhase 4実装予定・REV101_Design APPROVED） |
 | 46 | 2026-11-25 17:31 | Phase 4: 実装・デバッグ・総合テスト報告（v4.6 Major 開発Loop） | Phase 5: 人間による評価と要求見直し | 0 / all: OK (High 0 / Mid 0 / 要確認 1), report: OK (High 0 / Mid 0 / 要確認 0) | APPROVED / 残High 0件 | PROCEED | 6条件すべて充足（v4.6.0、VOICEVOX:玄野武宏ノーマル一括合成＋WSOLA＋整音正規化 juwacchi.wav 0.7000s / Peak 0.9500 / RMS 0.2180 [-13.23 dBFS] / F0 135.99Hz、read_file直接試聴確認、JUWACCHI_GAIN=0.17でBGM実効音量差+0.39dB、配布文書4箇所同期、単体70件・Python 12件・システム10テスト［SWP6全79件Pass：自動66/手動13］・BUG101新規0件・REV101_Code/REV101_Test APPROVED・SWP6報告書承認済） |
+| 47 | 2026-12-23 09:55 | Phase 0: ルーティング（v5.0 Major 文書品質刷新開始） | Phase 1: 要求定義 | 0 / DADA-VERIFY: OK \| scope=phase=all \| High=0 / Mid=0 / 要確認=0 | 事前委譲開始（残High 0件） | PROCEED | PO（マサ）が「1.自律型 2.提案通りに5.0にあげて 3.OK」と明示承認。開発対象: 従来型プログラム / 実行モード: 自律型 / 動作モード: ツール自動 / スケール: Major（プログラム本体 extension/ および manifest.json 4.8.0 は完全無変更、SW105/SWP6/SW205/TM101 を v5.0 へ刷新。完了後にプログラム公開用ページ作成予定） |
+| 48 | 2026-12-23 10:08 | Phase 1: 要求定義（v5.0 Major 文書品質刷新） | Phase 2: 総合テスト仕様策定 | 0 / DADA-VERIFY: WARN \| scope=phase=1 \| High=0 / Mid=1 / 要確認=7, DADA-CHECK: OK \| High 0 / Mid 0 / 要確認 0 | APPROVED / 残High 0件（R037〜R039全件Closed） | PROCEED | 6条件すべて充足（SW105 v5.0承認済・161KB→68KB SSOT化・1.1節冒頭表記配置・STYLE-LINT OK・契約4項目全PASS・REV101_Requirements第25回2周目APPROVED。Mid=1はPO承認済みL13のRULE-606誤検知許容） |
+| 49 | 2026-12-23 10:16 | Phase 2: 総合テスト仕様策定（v5.0 Major 文書品質刷新） | Phase 3: アーキテクチャ設計 | 0 / DADA-VERIFY: OK \| scope=phase=2 \| High=0 / Mid=0 / 要確認=10, DADA-CHECK: OK \| High 0 / Mid 0 / 要確認 0 | APPROVED / 残High 0件（Low観察2件） | PROCEED | 6条件すべて充足（SWP6 v5.0 1〜4章計画承認済・第5〜6章未実施リセット・Skip禁止規約明記・TC-001〜TC-081全81件［自動68/手動13］・REQ↔TC 7/7網羅・STYLE-LINT OK・REV101_Test APPROVED） |
+| 50 | 2026-12-23 10:25 | Phase 3: アーキテクチャ設計（v5.0 Major 文書品質刷新） | Phase 4: 実装・デバッグ・総合テスト報告 | 0 / DADA-VERIFY: OK \| scope=phase=3 \| High=0 / Mid=0 / 要確認=18, DADA-CHECK: OK \| High 0 / Mid 0 / 要確認 1 | APPROVED / 残High 0件（Low観察2件） | PROCEED | 6条件すべて充足（SW205 v5.0承認済・extension/ 4.8.0完全無変更・SWP6表1 TBD 15/15解消・必須35文字列一致・STYLE-LINT OK・REV101_Design APPROVED） |
+| 51 | 2026-12-23 10:42 | Phase 4: 実装・デバッグ・総合テスト報告（v5.0 Major 文書品質刷新） | Phase 5: 人間による評価と要求見直し | 0 / DADA-VERIFY: OK \| scope=phase=4 \| High=0 / Mid=0 / 要確認=1, DADA-CHECK: OK (all: High 0 / Mid 0 / 要確認 1, report: High 0 / Mid 0 / 要確認 0), DADA-REGRESSION: OK (snapshot v5.0, docs=3, auto_tcs=68) | APPROVED / 残High 0件（Code Low 1件, Test Low 3件） | PROCEED | 6条件すべて充足（extension/ 4.8.0完全無変更・npm run test:unit 72/72 Pass・Playwright test:system 11/11 Pass［SWP6全81件Pass：自動68/手動13、Skip 0］・python unittest 135/135 Pass・TM101/impl_progress同期・BUG101新規0件・REV101_Code/REV101_Test APPROVED・SWP6報告書承認済） |
 
 ## 停止時の申し送り
 

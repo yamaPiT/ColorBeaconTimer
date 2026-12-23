@@ -396,3 +396,32 @@ REVIEW: **APPROVED**（根拠: 未解消の High 指摘 0 件、`dada_check.py a
     - 配布文書 4箇所（`README.md`: `## 開発状況` 不在・機能概要簡素化と `SW105` 誘導・Loop `→ v4.8`・クレジット/ライセンス維持、`LICENSE`: Third-Party Notices 第5項更新、`extension/assets/SOURCES.md`: 10ファイル全記載と SHA-256 一致、`extension/store-listing.txt`: 日英併記説明と `VOICEVOX:玄野武宏` 限定維持）の整合を確認した。禁止名称 8文字列・旧教育用途禁止 5語句・「公認」「公式」（非使用文脈除く）の混入は 0件である。
 - **指摘件数**: 0 件（High: 0 / Mid: 0 / Low: 0。`BUG101` 未解決 Open バグ 0件）
 - **総合判定**: **REVIEW: APPROVED**（根拠: 未解決 High バグ 0件、新規 High 0 / Mid 0 / Low 0、`check_report.md` High 0件、`npm run test:unit` 72/72・Python `unittest` 73/73 直接 Pass、変更対象 5ユニットの `SW205` v4.8 設計一致、`cosmic-heartbeat.wav` 実試聴・定量基準・3曲＋ジュワッチ音量バランス確認、凍結範囲不変性、テスト非改ざん・`TC-081` 実装、および配布文書 4箇所整合をすべて確認済み）
+
+---
+
+## v5.0 Phase 4 独立コードレビュー記録（2026-12-23 / Major 文書品質刷新・動作維持リベース）
+
+- **レビュー日**: 2026-12-23
+- **レビュー担当**: `code-reviewer`（独立レビュー役。`extension/`・`tests/`・`SW105`・`SWP6`・`SW205`・`TM101`・`impl_progress.md` は無編集）
+- **対象範囲**: 文書品質刷新・動作維持リベース（v5.0）に対する `extension/`（版数 `"4.8.0"`、`UNIT-001`〜`UNIT-011` 全 29ファイル）および `tests/` の整合性・凍結維持・`Skip` 禁止規約監査、`docs/process/impl_progress.md` の実績整合確認
+- **参照基準**: `docs/artifacts/SW205_ソフトウェアアーキテクチャ設計書.md`（v5.0、承認済）、`docs/guidelines/coding_guidelines.md`、`docs/process/last_phase_summary.md`、`docs/process/impl_progress.md`、`docs/process/check_report.md`、`docs/artifacts/BUG101_バグ管理表.md`
+- **思考過程**:
+  - **①現在地**: Phase 4（v5.0 Major 文書品質刷新・動作維持リベース）の独立コードレビューとして、`extension/`・`tests/` 無変更前提での設計整合・規約遵守・テスト実績整合を検証する。
+  - **②判断の根拠**: `python tools/dada_check.py code --summary` が終了コード `0`（`High 0 / Mid 0 / 要確認 0`）で合格し、`Skip` 禁止規約 7 構文（および JS `.skip`/`.only` 等）の無許可残存 `0`件、`extension/` 全 29ファイル・`manifest.json` `"4.8.0"`・定数・主要 5アセット SHA-256 と `SW205` v5.0 表 2・表 9・表 12 の一致、および `impl_progress.md` の実績記録（単体 72/72・総合 11/11・DADA 共通 135/135、Skip 0）と `SWP6` 第 5〜6 章・`BUG101` の整合を確認した。なお `git status` / `git diff -- extension/ tests/` は worktree の `.git` ポインタがサンドボックス外のため `fatal: not a git repository` となり実行不可であったため、実ファイル検証で代替した。
+  - **③次の一手**: `REV101_Code.md` に本記録を確定し、親エージェントへ判定（`REVIEW: APPROVED`）・指摘件数・機械検証要約を返却する。
+- **検査観点と確認結果（第1周）**:
+  - **機械検証・`Skip` 禁止規約 7 構文監査**:
+    - `python tools/dada_check.py code --summary` 実行結果: 終了コード `0`、`DADA-CHECK: OK | High 0 / Mid 0 / 要確認 0 | 対象: SW105, SW205, SWP6`。
+    - `tests/` 配下追加走査: Python `Skip` 禁止 7 構文（`self.skipTest(`, `unittest.skip`, `unittest.skipIf`, `unittest.skipUnless`, `pytest.skip(`, `pytest.mark.skip`, `pytest.mark.skipif`）の無許可残存 `0`件、JS テストの `.skip(`/`.only(`/`xit(`/`xdescribe(`/`xtest(` 残存 `0`件。
+    - `docs/process/check_report.md`（2026-12-23 10:40:11 実行、`dada_check.py all`）でも `High 0 / Mid 0 / 要確認 1`（`REQ↔TC: 7/7`、`REQ↔UNIT: 7/7`、`UNIT↔コード: 11/11`、`自動TC↔テストコード: 68/68`、`BUG101` 未解決 `0`件、`REV101_Code.md` 未解決 `0`件）を確認した。
+  - **`extension/` 実ファイルと `SW205` v5.0 の整合確認（`git diff` 代替）**:
+    - `git status --short -- extension/ tests/` および `git diff --stat -- extension/ tests/` は worktree の `.git` 参照先（`<repo_root>/.git/worktrees/upgrade_dada_process_files`）がサンドボックス外のため `fatal: not a git repository` で実行不可。よって実ファイル一覧・内容・ハッシュで代替確認した。
+    - `extension/` 配下の全 29ファイル（`manifest.json`, `app.html`, `app.css`, `store-listing.txt`, `assets/SOURCES.md`, `assets/audio/` 4件, `assets/images/` 3件, `icons/` 3件, `src/` 配下 JS 14件）が `SW205` v5.0 表 2 と過不足なく一致し、不要な一時ファイル残存がないことを確認した。
+    - `extension/manifest.json` は `"version": "4.8.0"`、`"description"` `126文字`（`<= 132`、日英併記・DADA開発例位置づけ）、`"permissions": ["storage"]` のみであることを確認した。
+    - `extension/src/` 全 14本のファイルヘッダに `UNIT-001`〜`UNIT-011`・`REQ-ID`・版数・概要が記載されていることを確認した。主要定数も `SW205` v5.0 と一致する（`constants.js`: `WINDOW_W = 700`, `WINDOW_H = 720` / `juwacchi-player.js`: `JUWACCHI_GAIN = 0.17` / `opening-bgm-player.js`: `OPENING_BGM_ASSETS`, `OPENING_BGM_GAINS` / `ending-dots.js`: `ENDING_DOT_COLOR = "#FFFFFF"`）。
+    - 主要 5アセットの SHA-256 実測値（`gymnopedie1.ogg`: `419e37656856224227086df32d6d481a00a738961e08fca9f6147e472beea53e`、`cosmic-heartbeat.wav`: `25651aa1269e1ac6d84c2ef3d4febb67df1ae2c4ec552edb6e7663918cdaeda7`、`space-adventure-synth.wav`: `5e84a43d7becd93480bddf14919927da88daebadc69222ce6aecbfb644f4b93b`、`juwacchi.wav`: `18f1686633183163ad8b48967de21f824581b36450d187a292b7243888b72545`、`fountain-stieglitz.jpg`: `9359e96a3cbe5b1a9de199a4ebf60d3dc6ae632dbcf57f7e70f88ff36b188604`）が `SW205` v5.0 表 9 および `extension/assets/SOURCES.md` と完全一致することを確認した。
+  - **`docs/process/impl_progress.md` とテスト結果の整合性**:
+    - `impl_progress.md` に記録された v5.0 実績（対象実装版 `4.8.0` 無変更、`UNIT-001`〜`UNIT-011` 全完了・動作維持、案件単体 `72 / 72 Pass`・DADA 共通 `135 / 135 Pass`・Playwright 総合 `11 / 11 passed`［10.0m］、Skip `0`・Fail `0`、`SWP6` 全 `81`件［自動 `68`件・手動 `13`件］Pass、新規バグ `0`件・既存 `B001` 解決済）が `SWP6` 第 5〜6 章および `BUG101` と整合していることを確認した。
+    - **観察事項（Low 1件・非ブロッキング）**: `SWP6` 改版履歴の v5.0 行に計画承認時の文言（「第5〜6章を Phase 4 実行前の未実施状態へリセット」）が残存しているが、本文第 5〜6 章および総合判定（`Pass`）は `impl_progress.md` と整合している（`code-reviewer` 対象外の文書履歴文言のため、参考記録にとどめる）。
+- **指摘件数**: 1 件（High: 0 / Mid: 0 / Low: 1。`BUG101` 未解決 Open バグ 0件）
+- **総合判定**: **REVIEW: APPROVED**（根拠: 未解決 High バグ 0件、新規指摘 High 0 / Mid 0、`python tools/dada_check.py code --summary` 終了コード `0`［`High 0 / Mid 0 / 要確認 0`］、`Skip` 禁止規約 7 構文残存 `0`件、`extension/` 全 29ファイル・`manifest.json` `"4.8.0"`・SHA-256・`UNIT-001`〜`UNIT-011` と `SW205` v5.0 の整合、および `impl_progress.md` の v5.0 テスト実績整合を確認済み）

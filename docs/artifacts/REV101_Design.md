@@ -668,3 +668,59 @@ REVIEW: **APPROVED**（根拠: 未解消の High 指摘 0件、機械チェッ�
   - 直前機械検証一式（再利用前提）: `asdoq_lint.py` `High=0 / Mid=0 / 要確認=0`、`style_check.py lint` `Mid=0 / 要確認=0`、`style_check.py verify` `High=0 / 要確認=0`、`dada_regression.py verify-docs` `High=0`。
   - **差分実ファイル突合**: L676（`ADR-012` 決定）、L718（`ADR-019` 決定）、L719（`ADR-019` 理由）のすべてにおいて `R011`〜`R013` の解消を確認し、設計数値（`0.18`・`±3.0 dB`・`±1.0 dB`・`2000〜3600 Hz`・`60 BPM`・`1.000秒`・`55→40 Hz`・`68→48 Hz`・`(idx + delay) % N`）、仕様、および凍結範囲（`UNIT-002`, `UNIT-004`, `UNIT-005`, `UNIT-006`, `UNIT-007`, `UNIT-009`）への不整合・波及がないことを確認した。
 - **総合判定**: **REVIEW: APPROVED**（指摘計 3件：High 0 / Mid 3 / Low 0。全件 `Closed`、残 Open `0件`、残 High `0件`、残 Mid `0件`、`SWP6` v4.8 全 81件の実行・観測手段確定、表11 未確定項目 `0件`）。Phase 3 承認ゲートへ移行可能と判定する。
+
+---
+
+## v5.0 改訂レビュー（Phase 3 独立レビュー / 2026-12-23）
+
+- **レビュー日**: 2026-12-23
+- **レビュー担当**: `architecture-reviewer`（独立レビュー役・単一コンテキスト非並列レビュー）
+- **対象**: `docs/artifacts/SW205_ソフトウェアアーキテクチャ設計書.md`（版数 `5.0`、全 789行、`Major`・動作維持リベース）
+- **凍結確認範囲**: `extension/`（`manifest.json` `"version": "4.8.0"` 含むプログラム本体一切）は無変更
+- **入力**: 承認済み `SW105` v5.0、計画承認済み `SWP6` v5.0、`docs/process/last_phase_summary.md`、`docs/guidelines/asdoq_checklist.md`
+- **思考過程**:
+  - **①現在地**: Phase 3（`SW205` v5.0 文書品質全面刷新）の独立 ASDoQ 6特性反証レビュー完了。
+  - **②判断の根拠**: 機械検証（`dada_verify.py` / `style_check.py`）がすべて終了コード `0`・`High=0 / Mid=0` であり、`SW105` v5.0・`SWP6` v5.0・`extension/`（`"4.8.0"`）・SHA-256 5件・実在 40パス・`UNIT-001`〜`011` 公開IF・表11 `TBD` 15件全解消・`REQ-001`〜`007` ↔ `UNIT-001`〜`011` ↔ `TC-001`〜`081` 完全トレース・`documents.test.js` 必須文字列および旧教育用途禁止 5語句 `0件` をすべて確認した。High・Mid 指摘はなく、可読性・参照網羅性の改善余地として Low 2件（`R014`・`R015`）のみ記録した。
+  - **③次の一手**: `REVIEW: APPROVED` とし、Phase 3 自律ゲート／次工程（Phase 4 `npm ci` 展開・全 81件再検証）へ引き渡す。
+- **総合判定**: **REVIEW: APPROVED**
+- **指摘件数**: 2件（High: 0 / Mid: 0 / Low: 2、残 High: 0件、残 Mid: 0件、残 Open Low: 2件［次改訂推奨・非ブロッキング］）
+
+### 1. 機械検証結果（再実行）
+- `python tools/dada_verify.py --phase 3 --input docs/artifacts/SW205_ソフトウェアアーキテクチャ設計書.md --profile sw205 --changed-ids REQ-001,REQ-002,REQ-003,REQ-004,REQ-005,REQ-006,REQ-007 --decision off --summary`:
+  - 出力: `DADA-VERIFY: OK | scope=phase=3,input=docs/artifacts/SW205_ソフトウェアアーキテクチャ設計書.md | High=0 / Mid=0 / 要確認=17 | cache=HIT | decision1=off (local_rule_fallback) | model=gemini-decision-2`（終了コード `0`）。
+  - 要確認 17件の内訳: いずれも `dada_regression` の `DOC-SIG-WARN`（`SW105` 7件・`SW205` 7件・`SWP6` 3件）であり、文書品質刷新（重複数値・過去版表記・冗長否定表現の整理）に伴う正当な差分。`REQ↔TC 7/7`、`REQ↔UNIT 7/7`、既存 `REV101_*` / `BUG101` 未解決 0件。
+- `python tools/style_check.py lint --input docs/artifacts/SW205_ソフトウェアアーキテクチャ設計書.md --summary`:
+  - 出力: `STYLE-LINT: OK | file=docs/artifacts/SW205_ソフトウェアアーキテクチャ設計書.md | Mid=0 / 要確認=0`（終了コード `0`）。
+- 補足（`node --test tests/unit/documents.test.js`）: 作業ツリー直下に `node_modules/` が未展開のため `@playwright/test` import で `ERR_MODULE_NOT_FOUND`（`SW205` 第1.2節・`ADR-002`・表11の事前棚卸し記載どおり）。代替として Python で `documents.test.js` の全必須文字列契約・禁止語句・SHA-256 を直接照合し、欠落 0件・ヒット 0件を確認した。
+
+### 2. 整合性・ASDoQ 全 6特性反証レビュー確認結果と根拠引用
+1. **目的適合性（`C1_purpose`）— 合格**:
+   - **根拠引用**: ヘッダ（L1〜7：`版数: 5.0`）、第1.1節（L11〜26：`SW105` v5.0・`SWP6` v5.0 準拠、実装コード `extension/` `4.8.0` の動作維持リベース、`DADAプロセスを用いたプログラム開発例` 位置づけと 2特徴、対象 3領域、禁止名称・禁止 5語句の非転記）、第1.2節（L28〜45：Windows 11 実環境棚卸し・スコープ外理由）、第1.3節（L47〜50：`SW105` v5.0・`SWP6` v5.0 参照）。越権記述なし。
+2. **保守性・テスト実行可能性（`C2_maintainability`）— 合格**:
+   - **根拠引用**: 第3.1〜3.2節（`UNIT-001`〜`UNIT-011` の 11ユニット単一責務・`UNIT-001`〜`010` 依存先なし・`UNIT-011` 単方向依存・循環依存 0件）、第8.1節（`ADR-001`〜`ADR-019` の採用・理由・捨てた選択肢完備）、第8.2節 表11（L736〜754：`SWP6` v5.0 第2.2節 表1の全 `TBD` **15件** が項目名完全一致で解消され、表11 内 `TBD` 残存 `0件`）。実環境棚卸し（Windows 11 ビルド `26300` / `Python 3.15.1` / `Node.js v22.23.4` / `@playwright/test` `^1.58.2`・`node_modules/` 未展開のため Phase 4 前に `npm ci`）も一致。
+3. **整合性（`C3_consistency`）— 合格（Low 1件）**:
+   - **根拠引用**:
+     - `extension/manifest.json`: `"version": "4.8.0"` 維持、`description` `126文字`（`SW205` L30, L95, L167, L173, L570 と一致）。
+     - ファイル実在・公開IF・定数: `SW205` 記載の参照パス `40件` すべて実在、`extension/src/**/*.js` 全公開 export（`constants.js` 16定数、`JUWACCHI_GAIN = 0.17`、`OPENING_BGM_ASSETS` / `OPENING_BGM_GAINS`、`ENDING_DOT_COLOR = "#FFFFFF"`、`createController` ほか全関数）が `SW205` 第3.2節・第6.1節と一致。
+     - SHA-256 整合: 表9 の 5ファイル（`fountain-stieglitz.jpg`, `gymnopedie1.ogg`, `cosmic-heartbeat.wav`, `space-adventure-synth.wav`, `juwacchi.wav`）の SHA-256 ハッシュ値が実ファイル計算値と 5/5 完全一致。`extension/assets/SOURCES.md` も全 10アセット収録を確認。
+     - トレーサビリティ完全性: 表12（L762〜772）で `REQ-001`〜`REQ-007` ↔ `UNIT-001`〜`UNIT-011` が第3.2節各定義と 7/7 一致し、`TC-001`〜`TC-081` の欠落 0件・余剰 0件・各要求件数（`34/10/6/8/10/13/7`）完全一致。
+     - 表・図参照: `表1`〜`表13` および `図1`〜`図6` すべて本文から参照済み。軽微改善点として表10 #14 の TC 参照漏れを `R015`（Low）に記録。
+4. **理解容易性（`C4_understandability`）— 合格**:
+   - **根拠引用**: 第1.4節 表1（L56〜67：追加用語 9件定義）、表空欄 0件、全ユニットに検証条件と境界値（`60000ms`, `1000ms`, `2000ms`, `0.55〜0.85秒`, `±3.0 dB` 等）を明示。本文内に未解消の `TBD` / `TODO` / `FIXME` / `XXX` なし（L736 の解消説明文のみ）。
+5. **可読性（`C5_readability`）— 合格（Low 1件）**:
+   - **根拠引用**: `style_check.py lint` で `Mid=0 / 要確認=0`、220文字超の通常段落 `0件`。第6.2節 L570 のみ 438文字の 1箇条書きに複数論点が詰め込まれているため、`R014`（Low）として記録。
+6. **規範適合性（`C6_conformance`）— 合格**:
+   - **根拠引用**:
+     - Mermaid 10ノード上限: 図1（5ノード）・図2（8ノード）・図3（5ノード）・図4（3ノード）・図5（4ノード）・図6（6ノード）すべて 10ノード以内。図2・図3 の分割接続ラベル `[接続1: UNIT-011 からの音声・描画呼出]`（L146 / L150）の対が一致。
+     - キャプション規則: `表1`〜`表13` はすべて直上、`図1`〜`図6` はすべて直下に配置。
+     - `tests/unit/documents.test.js` 必須文字列契約・禁止語句: 必須 35文字列すべて `SW205` に存在（欠落 `0件`）。旧教育用途禁止 5語句（`教材`/`演習教材`/`講座`/`名古屋大学`/`enPiT-Pro`）は `SW205`/`SWP6`/`README.md`/`LICENSE`/`SOURCES.md`/`store-listing.txt`/`manifest.json` で `0件`。禁止名称 8文字列も `SW205`/`SWP6` で `0件`。
+
+### 3. 指摘一覧（R014〜R015 / Low・非ブロッキング）
+
+| 指摘ID | 発生日 | 重要度 | 対象ドキュメント・箇所 | 指摘内容（ASDoQ分類および `❌ Before` / `✅ After`） | 修正提案 / 対応方針 | 対応結果・修正内容 | ステータス |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| R014 | 2026-12-23 | Low | SW205 / 第6.2節「配布文書整合」（L570） | `[ASDoQ:可読性-表現適切性]` 1箇条書き（438文字）に 3箇所配布文書・`README.md`・`SOURCES.md`・`manifest.json`・`store-listing.txt` の 5論点が詰め込まれており、一覧性が低下している。❌ Before: `- **配布文書整合**: 配布文書 3箇所（README.md・LICENSE・extension/assets/SOURCES.md）へ、権利根拠・仕様・GainNode 音量調整補足・SHA-256・EXIT ボタン・日英常時併記・実ビューポート幅 640px 以上を記載する。README.md は ## 開発状況 節を持たず、「機能概要」を簡素化して SW105 参照・位置づけ・2特徴・「クレジット」・「ライセンス・著作権表示」を維持する。extension/assets/SOURCES.md は全 10アセットを収録する。extension/manifest.json は "version": "4.8.0" と 126文字 の日英併記 description を維持し、extension/store-listing.txt は日英説明文と VOICEVOX:玄野武宏 クレジットに限定する。` | ✅ After: 親項目 `- **配布文書整合**:` の配下に 4つのサブ箇条書き（①3箇所共通、②`README.md`、③`extension/assets/SOURCES.md`、④`extension/manifest.json` と `extension/store-listing.txt`）へ分割する（次改訂時推奨）。 | 非ブロッキング（次改訂時対応推奨）。 | Open |
+| R015 | 2026-12-23 | Low | SW205 / 第7節 表10 #14（L592） | `[ASDoQ:整合性-無矛盾性]` 異常ケース「禁止名称・権利・定量基準・文書構成違反」のリカバリ手順の TC 参照範囲が `TC-077` までで止まっており、定量基準違反に関わる `TC-078`〜`TC-081`（ジュワッチ音量バランス・ドット白色一色・第3シーン 3要素構成）が含まれていない。❌ Before: `リポジトリ走査（TC-037〜TC-038, TC-041, TC-058, TC-065〜TC-068, TC-071〜TC-077）で是正する` | ✅ After: `リポジトリ走査および自動検証（TC-037〜TC-038, TC-041, TC-058, TC-065〜TC-068, TC-071〜TC-081）で是正する` へ更新する（次改訂時推奨）。 | 非ブロッキング（次改訂時対応推奨）。 | Open |
+
+### 4. 最終判定
+- **総合判定**: **REVIEW: APPROVED**（High: 0件 / Mid: 0件 / Low: 2件［非ブロッキング］。機械検証終了コード `0`、`SW105` v5.0・`SWP6` v5.0・`extension/` `"4.8.0"` 整合、`SWP6` 表1 全 `TBD` 15件解消、`REQ-001`〜`007` ↔ `UNIT-001`〜`011` ↔ `TC-001`〜`081` 完全トレース、`documents.test.js` 必須文字列契約・禁止 5語句 `0件` を確認済み）。

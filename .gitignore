@@ -18,6 +18,11 @@ docs/process/agent_def_check_report.md
 docs/process/.style_snapshots/
 docs/process/.verify_cache.json
 
+# 実案件検証・個人情報隔離領域・評価作業一時領域
+work_private/
+docs/target/private/
+eval_work/
+
 # Python
 __pycache__/
 *.py[cod]
