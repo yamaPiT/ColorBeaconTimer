@@ -30,6 +30,10 @@ jobs:
         with:
           python-version: "3.11"
 
+      - name: Office 変換テスト用の依存パッケージを導入
+        run: |
+          python -m pip install --quiet python-docx openpyxl python-pptx pypdf pdfplumber reportlab pillow
+
       - name: DADA 共通回帰テストを実行
         run: |
           python -B -m unittest discover -s tests
