@@ -14,7 +14,7 @@
     直下マニュアルPDF検証（--require-manual）・未署名スクリプト阻止（--forbid-unsigned-scripts）・
     事前安全監査連携（--audit）を適用したクリーンな配布用 ZIP アーカイブを生成する汎用 CLI ツール。
 対応機能ID（トレーサビリティ）：
-    UNIT-001 (REQ-001, REQ-002) / UNIT-003 (v7.2.3 REQ-003) / UNIT-008 (REQ-006)
+    UNIT-001 (REQ-001, REQ-002) / UNIT-003 (v7.2.3 REQ-003) / UNIT-008 (REQ-006) / v7.3.2: UNIT-001 (REQ-001, REQ-003) / v7.3.3: UNIT-005 (REQ-005, REQ-009)
 
 終了コード：
     0 = 成功（ZIP 生成またはドライラン完了）
@@ -29,6 +29,7 @@ import fnmatch
 import hashlib
 import json
 import os
+import re
 import shutil
 import sys
 import uuid
@@ -100,14 +101,26 @@ DEFAULT_EXCLUDED_DOCS_DIRS = frozenset({
     "docs/dist",
 })
 
-# 既定で除外する特定相対パスファイル（DADA 本体憲法および setup_adapter.py が生成する開発用入口ファイル）
+# 既定で除外する特定相対パスファイル（DADA 本体憲法・版数正本および setup_adapter.py が生成する開発用入口ファイル）
 DEFAULT_EXCLUDED_REL_FILES = frozenset({
     ".agents/AGENTS.md",
+    ".agents/DADA_VERSION",
     "AGENTS.md",
     "CLAUDE.md",
     ".cursor/rules/dada.mdc",
     ".github/copilot-instructions.md",
 })
+
+# 軽量版数同期チェック対象の配布文書相対パス一覧（最大4文書）
+VERSION_SYNC_TARGET_RELS: Tuple[str, ...] = (
+    "site/index.html",
+    "docs/dist/README_DIST.md",
+    "docs/dist/manual.md",
+    "README.md",
+)
+
+# 小文字セマンティックバージョン表記抽出パターン（vX.Y.Z）
+SEMVER_LOWER_RE = re.compile(r"v\d+\.\d+\.\d+")
 
 # ルート直下限定で除外する開発用ディレクトリ
 DEFAULT_EXCLUDED_ROOT_DIRS = frozenset({
@@ -171,8 +184,9 @@ END_USER_EXCLUDED_DOCS_DIRS = frozenset({
     "docs/artifacts",
 })
 
-# 既定の配布設定ファイル相対パスおよび許可キー集合
+# 既定の配布設定ファイル・監査設定ファイル相対パスおよび許可キー集合
 DEFAULT_CONFIG_REL = "docs/dist/release_config.json"
+DEFAULT_AUDIT_CONFIG_REL = "docs/dist/audit_config.json"
 ALLOWED_CONFIG_KEYS = frozenset({
     "_comment",
     "dist_readme",
@@ -181,6 +195,7 @@ ALLOWED_CONFIG_KEYS = frozenset({
     "fixed_output",
     "require_manual",
     "forbid_unsigned_scripts",
+    "audit_config",
     "preset",
     "include",
     "exclude",
@@ -333,6 +348,15 @@ def load_release_config(
             raise ValueError("配布設定ファイル 'fixed_output' は空でない文字列または null である必要があります。")
         else:
             normalized["fixed_output"] = fixed_val.strip()
+
+    if "audit_config" in parsed:
+        audit_cfg_val = parsed["audit_config"]
+        if audit_cfg_val is None:
+            normalized["audit_config"] = None
+        elif not isinstance(audit_cfg_val, str) or not audit_cfg_val.strip():
+            raise ValueError("配布設定ファイル 'audit_config' は空でない文字列または null である必要があります。")
+        else:
+            normalized["audit_config"] = audit_cfg_val.strip()
 
     for bool_key in ("require_manual", "forbid_unsigned_scripts"):
         if bool_key in parsed:
@@ -709,19 +733,91 @@ def _check_unsigned_scripts(entries: Sequence[Tuple[Path, str]], forbid: bool) -
     return found
 
 
-def _run_release_audit(root_path: Path) -> None:
+def _check_gitignore_dist_trap(root_path: Path) -> Optional[str]:
+    """
+    関数名：_check_gitignore_dist_trap
+    戻り値：Optional[str]（先頭スラッシュなし dist / dist/ の誤除外検知時は警告文、問題なければ None）
+    引数：root_path - 対象プロジェクトルート
+    関数の概要：.gitignore 内に先頭 / なしの dist または dist/ 行があり、かつ !docs/dist/ 打ち消しがない場合に警告文を返す。
+    対応機能ID（トレーサビリティ）：v7.3.2 UNIT-001 (REQ-003)
+    """
+    gitignore_path = root_path / ".gitignore"
+    if not gitignore_path.is_file():
+        return None
+    try:
+        raw_text = gitignore_path.read_text(encoding="utf-8-sig", errors="replace")
+    except OSError:
+        return None
+
+    has_bad_dist = False
+    has_docs_dist_negation = False
+    for raw_line in raw_text.splitlines():
+        line = raw_line.strip()
+        if not line or line.startswith("#"):
+            continue
+        if line in ("dist", "dist/"):
+            has_bad_dist = True
+        elif line in ("!docs/dist", "!docs/dist/", "!docs/dist/**", "!/docs/dist", "!/docs/dist/", "!/docs/dist/**"):
+            has_docs_dist_negation = True
+    if has_bad_dist and not has_docs_dist_negation:
+        return (
+            ".gitignore に先頭スラッシュなしの 'dist/'（または 'dist'）が記載されており、"
+            "docs/dist/ まで Git 無視されます。'/dist/' へ修正してください。"
+        )
+    return None
+
+
+def _resolve_audit_config_path(
+    root_path: Path,
+    cli_arg: Optional[str],
+    cfg_val: Optional[str],
+) -> Optional[Path]:
+    """
+    関数名：_resolve_audit_config_path
+    戻り値：Optional[Path]（使用する監査設定 JSON パス。未使用時は None）
+    引数：root_path - プロジェクトルート / cli_arg - --audit-config 指定値 / cfg_val - release_config.json の値
+    関数の概要：明示指定 → release_config.json → docs/dist/audit_config.json 自動読込の順で監査設定を解決する。
+    対応機能ID（トレーサビリティ）：v7.3.2 UNIT-001 (REQ-001)
+    """
+    if cli_arg is not None:
+        if not cli_arg.strip():
+            raise ValueError("--audit-config に空のパスは指定できません。")
+        cand = Path(cli_arg.strip())
+        resolved = cand if cand.is_absolute() else (root_path / cand)
+        if not resolved.is_file():
+            raise ValueError(f"指定された監査設定ファイルが見つかりません: {cli_arg}")
+        return resolved
+
+    if cfg_val is not None:
+        cand = Path(cfg_val)
+        resolved = cand if cand.is_absolute() else (root_path / cand)
+        if not resolved.is_file():
+            raise ValueError(f"配布設定ファイル 'audit_config' で指定された監査設定ファイルが見つかりません: {cfg_val}")
+        return resolved
+
+    auto_cfg = root_path / DEFAULT_AUDIT_CONFIG_REL
+    if auto_cfg.is_file():
+        return auto_cfg
+    return None
+
+
+def _run_release_audit(root_path: Path, audit_config_path: Optional[Path] = None) -> None:
     """
     関数名：_run_release_audit
     戻り値：None
-    引数：root_path - 監査対象プロジェクトルート
+    引数：root_path - 監査対象プロジェクトルート / audit_config_path - 監査設定 JSON パス（任意）
     関数の概要：UNIT-007 (release_audit.audit_repository) を呼び出し、違反検知時は ZIP 生成を中止する。
-    対応機能ID（トレーサビリティ）：UNIT-008 (REQ-006)
+    対応機能ID（トレーサビリティ）：UNIT-008 (REQ-006) / v7.3.2: UNIT-001 (REQ-001)
     """
     if release_audit is None:
         raise ValueError("release_audit モジュールを読み込めないため --audit を実行できません。")
 
     try:
-        audit_result = release_audit.audit_repository(root_path, scope="all")
+        audit_result = release_audit.audit_repository(
+            root_path,
+            scope="all",
+            config_path=audit_config_path,
+        )
     except Exception as exc:
         if type(exc).__name__ == "AuditInputError":
             raise ValueError(str(exc)) from exc
@@ -781,6 +877,53 @@ def _copy_file_atomic(src_path: Path, dst_path: Path) -> None:
                 tmp_path.unlink()
             except OSError:
                 pass
+
+
+def _check_version_sync_warnings(
+    root: Path,
+    out_zip: Path,
+    cfg: Dict[str, Any],
+) -> List[str]:
+    """
+    関数名：_check_version_sync_warnings
+    戻り値：List[str]（警告メッセージ一覧。不一致なし・対象外時は空リスト）
+    引数：root - リポジトリルート / out_zip - 出力ZIPパス / cfg - 設定辞書
+    関数の概要：
+        out_zip.name を優先し、非含有時のみ cfg.get("output") ファイル名から小文字 vX.Y.Z を抽出する。
+        抽出成功時のみ対象 4 文書（site/index.html, docs/dist/README_DIST.md, docs/dist/manual.md, README.md）を走査し、
+        最新版数が 1 回も含まれず別の vX.Y.Z が含まれる文書にのみ軽量警告を返す。
+        UTF-8 読込不能ファイルは例外停止せずスキップする。
+    対応機能ID（トレーサビリティ）：UNIT-005 (REQ-009)
+    """
+    target_ver: Optional[str] = None
+    m_out = SEMVER_LOWER_RE.search(out_zip.name)
+    if m_out:
+        target_ver = m_out.group(0)
+    elif cfg.get("output"):
+        m_cfg = SEMVER_LOWER_RE.search(Path(str(cfg["output"])).name)
+        if m_cfg:
+            target_ver = m_cfg.group(0)
+
+    if not target_ver:
+        return []
+
+    warnings: List[str] = []
+    for rel in VERSION_SYNC_TARGET_RELS:
+        fpath = root / rel
+        if not fpath.is_file():
+            continue
+        try:
+            content = fpath.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError):
+            continue
+        found_versions = set(SEMVER_LOWER_RE.findall(content))
+        if not found_versions or target_ver in found_versions:
+            continue
+        old_list = ", ".join(sorted(found_versions))
+        warnings.append(
+            f"配布文書の版数同期確認: {rel} に {target_ver} が見当たらず旧版数 ({old_list}) のみが含まれています。"
+        )
+    return warnings
 
 
 def build_release_zip(entries: Sequence[Tuple[Path, str]], output_zip: Path) -> None:
@@ -845,6 +988,11 @@ def build_parser() -> argparse.ArgumentParser:
         action="store_true",
         default=False,
         help="ZIP 生成前に release_audit.audit_repository による安全監査を実行する",
+    )
+    parser.add_argument(
+        "--audit-config",
+        default=None,
+        help="release_audit.py へ渡す監査設定 JSON パス（未指定時は docs/dist/audit_config.json を自動読込）",
     )
     parser.add_argument(
         "--dist-readme",
@@ -974,8 +1122,27 @@ def main(argv: Optional[List[str]] = None) -> int:
 
         _check_unsigned_scripts(entries, forbid=forbid_unsigned)
 
+        # .gitignore 誤除外（dist/）の検査：通常実行は [WARN]、--audit 時は終了コード 1 で停止する
+        gitignore_warn = _check_gitignore_dist_trap(root_path)
+        if gitignore_warn:
+            if args.audit:
+                raise ReleaseValidationError(gitignore_warn)
+            _safe_print(f"[WARN] {gitignore_warn}", sys.stderr)
+
         if args.audit:
-            _run_release_audit(root_path)
+            audit_cfg_path = _resolve_audit_config_path(
+                root_path,
+                cli_arg=args.audit_config,
+                cfg_val=cfg.get("audit_config"),
+            )
+            _run_release_audit(root_path, audit_config_path=audit_cfg_path)
+        elif args.audit_config is not None:
+            # --audit 未指定でも明示指定された --audit-config の存在を事前検証する
+            _resolve_audit_config_path(root_path, cli_arg=args.audit_config, cfg_val=None)
+
+        # 配布文書間の軽量版数同期チェック（警告のみ、終了コードは変更しない）
+        for ver_warn in _check_version_sync_warnings(root_path, out_zip, cfg):
+            _safe_print(f"[WARN] {ver_warn}", sys.stderr)
 
         # 3. ドライラン表示または原子的 ZIP 生成・固定名 ZIP 同時出力
         sha256_hex: Optional[str] = None
