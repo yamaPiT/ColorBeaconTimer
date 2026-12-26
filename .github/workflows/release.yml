@@ -39,7 +39,9 @@ jobs:
 
       - name: DADA 共通回帰テストを実行
         run: |
-          python -B -m unittest discover -s tests
+          mkdir -p "$HOME/.ci_tmp"
+          TMPDIR="$HOME/.ci_tmp" python -B -m unittest discover -s tests
+          rm -rf "$HOME/.ci_tmp"
           find tests tools -name __pycache__ -type d -exec rm -rf {} +
 
       - name: 安全監査を実行（方式 R1 設定適用）
