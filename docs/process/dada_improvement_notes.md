@@ -42,18 +42,20 @@
 | IMP-036 | Phase 4 | Low | `test-engineer/references/SWP6_skeleton.md` | 第 1〜4 章（計画）を凍結したまま第 5〜6 章を締結する運用で、`TBD（Phase 3で確定）` が 50 箇所以上残留し紛らわしい。 | 1.3節または 5.1節に「計画章は凍結・確定値は 5.1節/`SW205`/`TM101` 参照」の定型注記を設ける。 |
 | IMP-037 | Phase 4 | Low | `tools/dada_check.py` | Phase 2 `R004` で 6項目化を是正した `TC-034` が Phase 4 テスト実装で `#4` 欠落（`R013`）となる回帰漏れが起きた。 | 重要チェックリスト項目数（例: 禁止方式6項目）のテストアサート対応チェックを検討する。 |
 | IMP-038 | Phase 4 | Low | `docs/guidelines/coding_guidelines.md` | 仕様許容誤差（`5秒 ±0.2秒` = `5200ms`）に対してテスト側マジックナンバー `5250ms` が混入した（`R018`）。 | テストコードでも `UNIT-001` 等の仕様許容誤差定数を直接参照する指針を 1 行追記する。 |
+| IMP-039 | Phase 5 (CI) | **High** | `tools/release_audit.py` / `tests/test_v732_improvements.py` / `tests/test_v733_improvements.py` | **Linux CI での DADA 共通テスト 2 件失敗バグ**: `_sanitize_root_display()` はホーム配下パス（`C:\Users\...` / `/home/...`）のみ `<repo-root>` に置換するが、テスト側（`test_v732_improvements.py:125`, `test_v733_improvements.py:225`）が `tempfile.TemporaryDirectory()` の結果を無条件で `res["root"] == "<repo-root>"` とアサートしている。Windows では通るが、Ubuntu CI（`/tmp/...`）では必ず失敗する。 | `_sanitize_root_display()` を常に `<repo-root>` 返却へ統一するか、テスト側でホーム配下パス時と `/tmp` 時を正しく検証する（`TMPDIR` を `$HOME` 配下に置けば一時回避可）。 |
 
 ---
 
 ## 全工程総括サマリ（Phase 0〜4 完走時点）
 
-- **記録件数**: 全 **38 件**（`IMP-001`〜`IMP-038`）
-  - **High**: **1 件**（`IMP-029`）
+- **記録件数**: 全 **39 件**（`IMP-001`〜`IMP-039`）
+  - **High**: **2 件**（`IMP-029`, `IMP-039`）
   - **Mid**: **14 件**（`IMP-001`, `006`, `007`, `008`, `013`, `014`, `016`, `019`, `020`, `022`, `023`, `030`, `032`, `035`）
   - **Low**: **23 件**（運用ガイド・誤検知低減・テンプレート注記・ツール補助）
-- **優先度の高い DADA プロセス改訂案 TOP 5**:
-  1. **`IMP-029`（High）**: 作成役が `BUG101` を `解決済（再確認待ち）` 止めにする役割分離規約と、`dada_check.py` 4章/5章がそれを二重に `High` 停止する矛盾の解消（`--pre-review` 区分、または `要確認` 集約化）。
-  2. **`IMP-030`（Mid）**: `dada_check.py` の `SWP6` 6.2節総合判定抽出で、`**判定: Pass**（Fail 0件・Skip 0件）` をプレースホルダと誤認する正規表現修正。
-  3. **`IMP-006` / `013` / `019` / `020`（Mid）**: `asdoq_lint.py` / `dada_check.py` / `asdoq_dictionary.json` の誤検知低減（表列 `|` またぎ二重ヲ格、`SWP6` Phase 2 プレースホルダ、`### 8.2 SWP6のTBD解消` 見出し、既解決 `TBD-01`）。
-  4. **`IMP-008` / `014` / `022` / `035`（Mid）**: `TM101` 標準テンプレート配置と、`SWP6`↔`SW205`↔`TM101`↔`BUG101` 間の自動整合チェック（`Phase 5 連携`・`表5` 集合・`UNIT↔REQ↔TC` 双方向・`BUG101 Closed` 後の「再確認待ち」残留）。
-  5. **`IMP-016` / `032` / `001`（Mid）**: 未解決 `REV101` 誘導文言の役割純化（「作成役は `解決済（再確認待ち）` 止め」）、`dada_check.py code` の JS/Playwright Skip 構文対応、および既存 `SW105` 原点の白紙再構築（クリーンリビルド）手順のガイド化。
+- **優先度の高い DADA プロセス改訂案 TOP 6**:
+  1. **`IMP-039`（High・CI バグ）**: `tools/release_audit.py` の `_sanitize_root_display()` と `tests/test_v732_improvements.py:125`・`test_v733_improvements.py:225` の `/tmp` 前提不一致により Ubuntu GitHub Actions で必ず失敗するバグの修正。
+  2. **`IMP-029`（High）**: 作成役が `BUG101` を `解決済（再確認待ち）` 止めにする役割分離規約と、`dada_check.py` 4章/5章がそれを二重に `High` 停止する矛盾の解消（`--pre-review` 区分、または `要確認` 集約化）。
+  3. **`IMP-030`（Mid）**: `dada_check.py` の `SWP6` 6.2節総合判定抽出で、`**判定: Pass**（Fail 0件・Skip 0件）` をプレースホルダと誤認する正規表現修正。
+  4. **`IMP-006` / `013` / `019` / `020`（Mid）**: `asdoq_lint.py` / `dada_check.py` / `asdoq_dictionary.json` の誤検知低減（表列 `|` またぎ二重ヲ格、`SWP6` Phase 2 プレースホルダ、`### 8.2 SWP6のTBD解消` 見出し、既解決 `TBD-01`）。
+  5. **`IMP-008` / `014` / `022` / `035`（Mid）**: `TM101` 標準テンプレート配置と、`SWP6`↔`SW205`↔`TM101`↔`BUG101` 間の自動整合チェック（`Phase 5 連携`・`表5` 集合・`UNIT↔REQ↔TC` 双方向・`BUG101 Closed` 後の「再確認待ち」残留）。
+  6. **`IMP-016` / `032` / `001`（Mid）**: 未解決 `REV101` 誘導文言の役割純化（「作成役は `解決済（再確認待ち）` 止め」）、`dada_check.py code` の JS/Playwright Skip 構文対応、および既存 `SW105` 原点の白紙再構築（クリーンリビルド）手順のガイド化。
