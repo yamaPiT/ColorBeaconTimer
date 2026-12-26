@@ -1,39 +1,94 @@
+<!--
+  ファイル名：extension/app.html
+  バージョン番号：5.0.0
+  作成日：2026-12-26
+  プログラマ名：Haru (DADA Programmer)
+  ファイルの概要：ColorBeaconTimer 専用ウィンドウの HTML 構造。SW205 表5 の全16 data-testid と同名 id を定義し、定義外の制御ボタンを一切配置しない。
+  対応機能ID（トレーサビリティ）：UNIT-009 / REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007 / TC-001〜TC-008, TC-014, TC-015, TC-020, TC-021, TC-023, TC-024, TC-030, TC-035, TC-036, TC-042, TC-044, TC-045, TC-047
+-->
 <!DOCTYPE html>
-<!-- UNIT-010 / REQ-001, REQ-002, REQ-003, REQ-004, REQ-005, REQ-006, REQ-007 -->
 <html lang="ja">
-<head>
-  <meta charset="utf-8">
-  <title>ColorBeaconTimer</title>
-  <link rel="stylesheet" href="app.css">
-</head>
-<body>
-  <div id="app" data-state="opening" data-dots-active="false">
-    <section id="opening-stage">
-      <h1 id="opening-title" hidden></h1>
-      <img id="opening-image" src="" alt="" hidden>
-      <img id="opening-lamp" src="assets/images/blue-lamp.svg" alt="立体青色ランプ / 3D Blue Lamp" hidden>
-      <div id="opening-text" class="opening-text-center">このソフトウェアは、 DADA（Document-and-Agent-Driven Agile）プロセスで開発しました。&#10;&#10;This software was developed using the DADA (Document-and-Agent-Driven Agile) process.</div>
-      <div id="opening-nav">
-        <button id="btn-opening-back" type="button" hidden>Back</button>
-        <button id="btn-opening-next" type="button">NEXT</button>
-      </div>
-    </section>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ColorBeaconTimer</title>
+    <link rel="stylesheet" href="app.css" />
+  </head>
+  <body>
+    <main id="app-root" data-testid="app-root" class="app-root">
+      <!-- オープニング第1〜第4シーン領域 -->
+      <section id="scene-container" data-testid="scene-container" class="scene-container">
+        <h1 id="scene-title" data-testid="scene-title" class="scene-title" hidden></h1>
 
-    <main id="timer-ui" hidden>
-      <div id="beacon" class="beacon-blue beacon-lit">
-        <img id="beacon-lamp" src="assets/images/blue-lamp.svg" alt="カラービーコン / Color Beacon">
-      </div>
-      <p id="time">2:00</p>
-      <div id="controls">
-        <button id="btn-minus" type="button">−</button>
-        <button id="btn-start" type="button">スタート / START</button>
-        <button id="btn-plus" type="button">＋</button>
-      </div>
+        <div class="scene-media-slot">
+          <img id="scene-image" data-testid="scene-image" class="scene-image" alt="" hidden />
+        </div>
+
+        <div class="scene-text-card">
+          <div id="scene-ja-text" data-testid="scene-ja-text" class="scene-text-group"></div>
+          <div class="scene-blank-line" aria-hidden="true"><br /></div>
+          <div id="scene-en-text" data-testid="scene-en-text" class="scene-text-group scene-text-group--en"></div>
+        </div>
+
+        <div class="scene-actions">
+          <button type="button" id="btn-back" data-testid="btn-back" class="btn btn-secondary" hidden>Back</button>
+          <button type="button" id="btn-next" data-testid="btn-next" class="btn btn-primary">NEXT</button>
+        </div>
+      </section>
+
+      <!-- オープニング第5シーン領域（カラービーコン5秒拡大・クリックでスキップ） -->
+      <section id="scene5-stage" data-testid="scene5-stage" class="scene5-stage" hidden></section>
+
+      <!-- 設定・カウントダウン・終了音声待機領域 -->
+      <section id="timer-stage" class="timer-stage" hidden>
+        <div
+          id="beacon-lamp"
+          data-testid="beacon-lamp"
+          class="beacon-lamp is-off"
+          data-beacon-mode="off"
+          data-blink-phase="none"
+          role="img"
+          aria-label="Color Beacon Lamp"
+          hidden
+        >
+          <img
+            src="assets/images/blue-lamp.svg"
+            alt="Blue Color Beacon Lamp"
+            class="beacon-lamp__blue-img"
+            hidden
+          />
+          <div class="beacon-lamp__dome" hidden></div>
+        </div>
+
+        <div id="timer-display" data-testid="timer-display" class="timer-display">2:00</div>
+
+        <div class="timer-adjust-row">
+          <button
+            type="button"
+            id="btn-minus"
+            data-testid="btn-minus"
+            class="btn btn-adjust"
+            aria-label="Decrease 10 seconds / 10秒減らす"
+          >−</button>
+          <button
+            type="button"
+            id="btn-plus"
+            data-testid="btn-plus"
+            class="btn btn-adjust"
+            aria-label="Increase 10 seconds / 10秒増やす"
+          >＋</button>
+        </div>
+
+        <button type="button" id="btn-start" data-testid="btn-start" class="btn btn-start">スタート / START</button>
+      </section>
+
+      <!-- 終了演出領域（白色ドット360度放射状飛散・EXITボタン） -->
+      <section id="ending-stage" class="ending-stage" hidden>
+        <canvas id="ending-canvas" data-testid="ending-canvas" class="ending-canvas" hidden></canvas>
+        <button type="button" id="btn-exit" data-testid="btn-exit" class="btn btn-exit" hidden>EXIT</button>
+      </section>
     </main>
 
-    <canvas id="dots-canvas" width="700" height="720" hidden></canvas>
-    <button id="btn-exit" type="button" hidden>EXIT</button>
-  </div>
-  <script type="module" src="src/app/main.js"></script>
-</body>
+    <script type="module" src="src/app.js"></script>
+  </body>
 </html>

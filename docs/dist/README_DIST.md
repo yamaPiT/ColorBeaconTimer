@@ -1,6 +1,6 @@
 # ColorBeaconTimer
 
-- **対象版数**: v4.8.0
+- **対象版数**: v5.0.0
 - **対応環境**: Windows 11 上の最新版 Google Chrome
 - **ライセンス**: MIT License（同梱第三者素材は [`LICENSE`](LICENSE) を参照）
 

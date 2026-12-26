@@ -9,7 +9,7 @@
 本ソフトウェアは、AIエージェントと協同する **DADAプロセスを用いたプログラム開発例** です（教育用途の公開物ではありません）。本開発では、DADA（Document-and-Agent-Driven Agile）プロセスの次の 2つの特徴を発揮しています。
 
 1. **開発文書の作成とレビューが行われている**: 要求仕様書（`SW105`）、総合テスト仕様書・報告書（`SWP6`）、アーキテクチャ設計書（`SW205`）を作成しています。工程ごとのレビュー記録表（`REV101_Requirements.md`・`REV101_Test.md`・`REV101_Design.md`・`REV101_Code.md`）と機械チェックによる自己校正レビューで品質を検証しています。
-2. **アジャイル的にプログラムの要求改訂を頻繁に行っている**: Phase 5 の評価を起点とした開発 Loop により、継続的な要求仕様の改訂と実装・検証を進めています。版数は `v1.0 → v2.0 → v2.1 → v2.2 → v3.0 → v3.1 → v3.2 → v4.0 → v4.1 → v4.2 → v4.3 → v4.3.1 → v4.4 → v4.5 → v4.6 → v4.7 → v4.8` へ重ねています。
+2. **アジャイル的にプログラムの要求改訂を頻繁に行っている**: Phase 5 の評価を起点とした開発 Loop により、継続的な要求仕様の改訂と実装・検証を進めています。版数は `v1.0 → v2.0 → v2.1 → v2.2 → v3.0 → v3.1 → v3.2 → v4.0 → v4.1 → v4.2 → v4.3 → v4.3.1 → v4.4 → v4.5 → v4.6 → v4.7 → v4.8 → v5.0` へ重ねています。
 
 ## 機能概要
 
@@ -95,11 +95,11 @@ npm test
 
 ## 開発プロセス（DADAプロセス）
 
-本リポジトリは [DADA（Document-and-Agent-Driven Agile）プロセス](https://github.com/yamaPiT/DADAProcess)（v7.3.1、取り込みコミット `102d945`、開発文書 v5.0 刷新済み）を用いたプログラム開発例です。要求定義・総合テスト仕様・設計・実装の全工程で開発文書（`docs/artifacts/`）を唯一の情報源（Single Source of Truth）として維持しています。
+本リポジトリは [DADA（Document-and-Agent-Driven Agile）プロセス](https://github.com/yamaPiT/DADAProcess)（v7.3.3、取り込みコミット `39b4278`、導入版数正本 `.agents/DADA_VERSION`）を用いたプログラム開発例です。要求仕様書（`SW105 v5.0`）を原点に、総合テスト仕様（`SWP6`）・設計（`SW205`）・実装・総合テスト報告（`v5.0.0`）の全工程を白紙から再構築し、開発文書（`docs/artifacts/`）を唯一の情報源（Single Source of Truth）として維持しています。
 
-工程ごとのレビュー記録表（`REV101_*`）と機械チェックツールによる自己校正レビューを組み合わせています。対象ツールは `tools/dada_verify.py` / `tools/dada_check.py` / `tools/dada_impact.py` / `tools/dada_regression.py` / `tools/dada_metrics.py` / `tools/asdoq_lint.py` / `tools/style_check.py` です。
+工程ごとのレビュー記録表（`REV101_*`）と機械チェックツールによる自己校正レビューを組み合わせています。対象ツールは `tools/dada_verify.py` / `tools/dada_check.py` / `tools/dada_impact.py` / `tools/dada_regression.py` / `tools/dada_metrics.py` / `tools/asdoq_lint.py` / `tools/style_check.py` / `tools/release_audit.py` / `tools/setup_adapter.py` です。
 
-さらに Phase 5 評価を起点とした開発 Loop による頻繁な要求改訂を実践しています。`Minor` 改訂時の `Phase 1+2` 統合ゲート、差分フォーカス検証、段落分割・検証精度強化に加え、`--decision1 auto` 既定化と課金切れ・通信障害時のローカル自動フォールバックも活用しています。あわせて v7.2.3 で導入された `office_io.py` の Office/PDF 変換修正、汎用配布 ZIP 生成 CLI（`tools/package_release.py`）、大規模 Phase 4 向けの省クオータ段階実行、および Phase 5 軽量文書修正ルールも取り込んでいます。さらに v7.2.4 で追加された `package_release.py` の Worktree 除外・`--map`/`--config`/`--preset`、マルチクライアント配布テンプレート、アップグレード手順（`docs/guidelines/upgrade_guide.md`）、`dada_verify.py` キャッシュ既定 ON、`dada_impact.py extract --ids`、`dada_check.py status --open-only`、および高速テスト規約も取り込んでいます。
+さらに Phase 5 評価を起点とした開発 Loop による頻繁な要求改訂を実践しています。`Minor` 改訂時の `Phase 1+2` 統合ゲート、差分フォーカス検証、段落分割・検証精度強化に加え、`--decision auto` 既定化（`gemini-decision-2`）と課金切れ・通信障害時のローカル自動フォールバックも活用しています。あわせて `office_io.py` による Office/PDF 変換、汎用配布 ZIP 生成 CLI（`tools/package_release.py`）、大規模 Phase 4 向けの省クオータ段階実行、アップグレード手順（`docs/guidelines/upgrade_guide.md`）、`dada_verify.py` キャッシュ既定 ON、`dada_impact.py extract --ids`、`dada_check.py status --open-only`、および高速テスト規約も取り込んでいます。
 
 ### リポジトリ内のプロセス資産構成
 

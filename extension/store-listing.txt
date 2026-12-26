@@ -1,3 +1,60 @@
-ColorBeaconTimer は、DADAプロセスを用いたプログラム開発例として開発した、残時間に応じて色・点滅・音が変わるカウントダウンタイマーです。言語切替なしで日本語と英語を併記し、終了時は約 0.70秒の元気なジュワッチ音声をオープニング BGM と同等水準の音量で再生したあと、ランダムドット飛散とともに EXIT ボタンを表示してクリックで終了できます。
-ColorBeaconTimer is a countdown timer developed as a DADA (Document-and-Agent-Driven Agile) process program development example, changing color, blink rate, and sound with the remaining time, displaying both Japanese and English together, playing an energetic ~0.70s Juwacchi voice at a volume balanced with the opening BGM, and showing an EXIT button on the ending dot-scatter screen to close the timer window.
-VOICEVOX:玄野武宏
+================================================================================
+ColorBeaconTimer - Chrome ウェブストア掲載用説明文 / Store Listing (v5.0.0)
+================================================================================
+
+[位置づけ / Positioning]
+本ソフトウェアは、AIエージェントと協同する「DADAプロセスを用いたプログラム開発例」です（非教育用途の公開物）。
+This software is a program development example using the DADA (Document-and-Agent-Driven Agile) process in collaboration with AI agents.
+
+--------------------------------------------------------------------------------
+[日本語説明 / Japanese Description]
+--------------------------------------------------------------------------------
+ColorBeaconTimer は、残り時間に応じてカラービーコンの色（青色点灯 → 赤色線形加速点滅）と音（ピコン音・終了音声）、および終了演出（白色ドット360度放射状飛散）が変化する、完全ローカル動作のカウントダウンタイマー拡張機能（Manifest V3）です。
+
+主な特徴と仕様：
+- 専用ウィンドウ表示：ツールバーアイコンのクリックで専用ウィンドウ（外寸 700×720px、実ビューポート幅 640px 以上）が開き、全状態を日本語・英語の常時併記（言語切替ボタンなし）で見切れ・スクロールバーなしに表示します。
+- 5シーン構成のオープニング：第1〜第4シーンは Back / NEXT ボタンで手動遷移し、第2〜第4シーンでは同梱のオフライン BGM 3曲を順次再生・切替します。第5シーンでは青色ランプを 5秒間かけて拡大表示したあと設定画面へ移ります（クリックでスキップ可能）。
+- タイマー設定とカウントダウン：設定時刻（初期値 2:00、1:00〜3:00 を 10秒単位で ＋ / − の単押しまたは 2秒長押し早送り）を決めて「スタート / START」を押すと、残時間 1分超は青色点灯・無音、1分以下は赤色の線形加速点滅と消灯時ピコン音（880Hz オリジナル合成音）で知らせます。開始後のストップ・一時停止・リセットはありません。
+- 残時間 0 の終了処理：残時間 0 でランプ消灯・ピコン音 1回に続いて「ジュワッチ」音声（0.70秒）をオフライン再生し、その後既存表示を消去して白色一色（#FFFFFF）ドットの 360度放射状飛散映像と「EXIT」ボタンを表示します（EXIT 押下またはウィンドウ閉鎖で終了、自動復帰なし）。
+- プライバシー・オフライン完結：権限不要（permissions: []）・外部通信一切なし（CSP connect-src 'self'）・個人情報の収集は行いません。
+
+--------------------------------------------------------------------------------
+[English Description / 英語説明]
+--------------------------------------------------------------------------------
+ColorBeaconTimer is a completely offline Google Chrome extension (Manifest V3) countdown timer whose color beacon (steady blue -> linearly accelerating red blink), synthesized beep / ending audio, and radial white-dot ending effect change dynamically with the remaining time.
+
+Key Features & Specifications:
+- Dedicated Popup Window: Opens in a dedicated 700x720px window (minimum 640px effective viewport width) with bilingual Japanese & English text displayed simultaneously (no language toggle), ensuring zero overlap, clipping, or scrollbars.
+- 5-Scene Opening: Navigate manually through Scenes 1-4 using Back / NEXT buttons with offline BGM playback in Scenes 2-4, followed by a 5-second silent blue beacon zoom in Scene 5 (click anywhere to skip).
+- Countdown & Controls: Configure 1:00-3:00 in 10-second steps (default 2:00, tap or 2-second long-press fast-forward), then press "スタート / START". Above 1:00 the beacon stays steady blue; at or below 1:00 it blinks red with accelerating frequency and an 880Hz synthesized beep on each off-transition. No stop, pause, or reset buttons exist during countdown.
+- Zero-Time Audio & Ending FX: At 0:00, the lamp turns off, plays one beep and a 0.70s offline "Juwacchi" voice clip, then clears the display to animate #FFFFFF white dots radiating 360 degrees from the center alongside an "EXIT" button.
+- Offline & Privacy-First: Zero extension permissions (permissions: []), strict CSP (connect-src 'self'), and no external network communication or data collection.
+
+--------------------------------------------------------------------------------
+[クレジット・音声仕様・権利方針 / Credits, Audio Specs & Rights Policy]
+--------------------------------------------------------------------------------
+本ソフトウェアはオリジナル作品であり、第三者の権利を侵害しません。画面表示・音声・ファイル名・説明文に特定の既存作品・キャラクタ・技の名称や「公」を冠した関係者誤認を招く表現は含まれません。
+
+1. オープニング第2シーン《泉》写真（extension/assets/images/fountain-stieglitz.jpg）
+   - 出典：Wikimedia Commons（アルフレッド・スティーグリッツ撮影、1917年 The Blind Man No.2 掲載）
+   - ライセンス：PD-1923 パブリックドメイン（1946年撮影者没により日米ともに著作権消滅済み）
+
+2. オープニング第2シーン BGM『ジムノペディ第1番』（extension/assets/audio/gymnopedie1.ogg）
+   - 作曲：エリック・サティ（Erik Satie、1888年発表、1925年作曲者没により日米ともに著作権消滅済み）
+   - 演奏：Robin Alciatore（Musopen 提供）／ ライセンス：Public Domain（オフライン同梱）
+
+3. オープニング第3シーンイラスト・第5シーン青色ランプ・アイコン（MIT License）
+   - three-face-dadaism.svg / blue-lamp.svg / icon16.png / icon48.png / icon128.png：開発チーム自作のオリジナル作品
+
+4. オープニング第3シーン BGM『cosmic-heartbeat.wav』（MIT License）
+   - 100% オリジナル非人声シンセサイザー合成 PCM WAV（44.1kHz・16bit・ステレオ 2ch・12.000秒）。
+   - 構成 3要素：(1) 高周波持続音ドローン、(2) 60 BPM 心臓鼓動パルス、(3) ステレオ空間残響。既存楽曲の主旋律・編曲を複製・引用・模倣しない。再生時は GainNode ゲイン 0.22 により BGM 3曲間の実効音量差を ±3.0 dB 以内に統一。
+
+5. オープニング第4シーン BGM『space-adventure-synth.wav』（MIT License）
+   - 100% オリジナル非人声シンセサイザー合成 PCM WAV（44.1kHz・16bit・ステレオ 2ch・16.000秒）。
+   - 構成 4要素：アルペジオベース、アナログ風シンセリード、シンセパッド／コード、ステレオ空間残響。既存楽曲の主旋律・編曲を複製・引用・模倣しない。再生時は GainNode ゲイン 0.18 により BGM 3曲間の実効音量差を ±3.0 dB 以内に統一。
+
+6. 終了時「ジュワッチ」音声（extension/assets/audio/juwacchi.wav）
+   - クレジット：VOICEVOX:玄野武宏（VirVox Project 管理、単一の元気な成人男性話者・スタイル「ノーマル」［speaker=11］を採用）
+   - 再配布許諾・生成方針：VOICEVOX および VirVox Project 利用規約に基づき、クレジット表記を保持した商用・非商用再配布許諾を確認済みです。開発時に発話文「ジュワッチ！」を一括音声合成取得し、無音境界調整・ダイナミック整音・全体ピーク 0.95 正規化で 1回生成・保存しました。禁止方式 6項目（女性話者ピッチ下げ変換・別音源継ぎ接ぎ結合・人声録音・SW105 REQ-005 記載の権利元由来音声・実行時再合成・外部通信）は一切使用していません。
+   - 音質・音量仕様：24000Hz・16bit・モノラル非圧縮 PCM WAV、総長 0.70秒（実測 0.700秒）、全体ピーク 0.9500、全区間 RMS 0.2180（-13.23 dBFS、基準 0.20 以上）。再生時は GainNode ゲイン 0.17 により第2〜第4シーン BGM 各曲との実効音量差 ±3.0 dB 以内（音割れなし）でオフライン再生します。
